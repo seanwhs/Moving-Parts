@@ -96,7 +96,90 @@ s-cn-5|pod>scheduler>node|Someone must decide where work runs.|The scheduler fil
 s-cn-6|pending>running>succeeded or failed|Pods are temporary.|They move through phases while probes check health.|Controllers create replacements.`],
 };
 
-const STEPS: [Beat, string][] = [['problem', 'The problem'], ['technique', 'How it works'], ['insight', 'Takeaway']];
+// id (without s-)|in practice|watch out
+const EXTRA = new Map(`
+tok-1|“unbelievable” may arrive as a few chunks, not twelve letters.|Token splits differ between models.
+tok-2|Frequent words like “the” are usually one token.|Rare names and some languages cost more tokens.
+tok-3|Code tokenizers often give indentation its own tokens.|You cannot swap tokenizers without retraining.
+emb-1|“refund” and “money back” can land close together.|Closeness means related use, not agreement: opposites can be near.
+emb-2|Vectors (1,0) and (2,0) score 1.|Never compare vectors from different embedding models.
+emb-3|A help desk finds similar past tickets in milliseconds.|Approximate search can miss the true nearest item.
+attn-1|In “the trophy didn’t fit because it was big”, “it” must find “trophy”.|This is an analogy, not a literal database lookup.
+attn-2|Several heads can each follow a different relationship.|Attention weights alone do not explain an answer.
+attn-3|A key clause buried in a long contract can be missed.|A large window does not guarantee good recall.
+attn-4|Swapping “Ana paid Ben” changes who received money.|Schemes differ in how well they handle long inputs.
+smp-1|Use a low value to extract invoice fields.|Temperature zero does not make an answer correct.
+smp-2|With p = 0.9, unlikely words are excluded before sampling.|Change temperature or top-p deliberately, one at a time.
+smp-3|A list keeps emitting the same bullet.|Strong penalties can block words you need.
+for-1|Today’s price list must be supplied to the model.|A model may answer confidently from old knowledge.
+for-2|An HR bot quotes the current leave policy.|Passages can be wrong or irrelevant.
+chk-1|Split a manual by its section headings.|Tiny chunks lose context; huge ones add noise.
+chk-2|Ten thousand pages are embedded once, then searched often.|A new embedding model means re-embedding everything.
+chk-3|Show only documents the signed-in user may read.|Filtering after retrieval can leave too few results.
+ret-1|“How do I reset it?” retrieves the reset procedure.|Follow-up questions may need rewriting first.
+ret-2|Retrieve fifty chunks and keep the best five.|Reranking cannot recover a chunk never retrieved.
+ret-3|The answer links each claim to a policy section.|A real id can still fail to support the claim.
+evl-1|Fifty real questions make a useful first test set.|Questions copied from the documents flatter the score.
+evl-2|A retired policy must leave the index.|Deletions are easy to forget.
+lb-1|A ticket release multiplies traffic in seconds.|Averages hide slow tail requests.
+lb-2|Two web servers sit behind one address.|A shared database can remain the bottleneck.
+lb-3|Three identical servers take requests A, B, C, A.|Weights are needed for unequal machines.
+lb-4|A server busy with exports receives less new work.|A fast-failing server can look idle.
+lb-5|A cart service keeps a shopper on one node.|Changing the server list can remap many clients.
+lb-6|A /health endpoint reports readiness.|Overly strict checks can empty the whole pool.
+lb-7|A crashed node is removed within several probes.|Retrying a payment can charge twice.
+lb-8|Logins survive a restart when stored centrally.|The session store needs redundancy too.
+lb-9|The port is open while every query fails.|Green checks do not prove users are happy.
+ht-1|In /search?q=cats, q is a query parameter.|URLs get logged, so keep secrets out.
+ht-2|A logo with a long max-age loads from disk.|Change the filename when the file changes.
+ht-3|A distant server makes each new connection slow.|Reuse connections where possible.
+ht-4|The browser checks the certificate matches the host.|An expired certificate blocks visitors.
+ht-5|Many icons download over one connection.|Old bundling tricks may no longer help.
+ht-6|/api goes to one service and /images to another.|Trust forwarded headers only from your proxy.
+ht-7|404 means missing; 500 means the server failed.|Returning 200 for errors confuses clients.
+ht-8|A deferred script lets HTML parse first.|Images without dimensions cause layout shifts.
+ht-9|A button appears, then starts responding.|Server and client markup must match.
+dns-1|The second visit is answered from cache.|Several caches may hold old answers.
+dns-2|A lookup walks from root to com to the domain.|Broken delegation hides a healthy server.
+dns-3|Drop a TTL to 300 seconds before moving hosts.|The old TTL must expire first.
+dns-4|A typo returns “no such domain”.|Query too early and you cache the absence.
+dns-5|Two offices see different addresses for a while.|Changing again does not clear old caches.
+dns-6|A hijacked record points to a fake login page.|DNSSEC does not encrypt lookups.
+git-1|Two identical files share one blob.|Secrets stay in history after deleting the file.
+git-2|Renaming a file changes the tree, not the blob.|Commits are snapshots, not stored patches.
+git-3|A merge commit has two parents.|Unreferenced commits can eventually be pruned.
+git-4|Create a feature branch to try an idea.|A detached HEAD makes new commits easy to lose.
+git-5|Rebase your own branch before review.|Conflicts still need testing after resolution.
+git-6|Fetch, inspect, then merge.|A force push can overwrite others’ work.
+git-7|Restore a branch to its position before a reset.|Uncommitted edits are not in the reflog.
+ca-1|A product page is kept for sixty seconds.|Cache keys must separate different users.
+ca-2|A few popular videos draw many views.|A high hit rate can hide slow misses.
+ca-3|Scanning an array row by row runs faster.|Cores writing nearby data can contend.
+ca-4|A viewer in Asia gets an image from a nearby edge.|Never cache private pages publicly.
+ca-5|A profile is read from memory on repeat visits.|Popular keys expiring can stampede the database.
+ca-6|Editing a price deletes its cached entry.|A slow reader can refill the old value.
+ca-7|A publish event purges an article.|Events can be delayed or lost.
+qu-1|Checkout hangs because the email service is slow.|Set timeouts on remote calls.
+qu-2|Uploads queue up while workers make thumbnails.|Watch the age of the oldest message.
+qu-3|A limit of 10,000 jobs triggers rejection.|Bigger queues mean longer waits.
+qu-4|Drop old metrics samples, but keep orders.|Blocking can spread upstream.
+qu-5|A worker dies and another takes the job.|Acknowledge only after the work is saved.
+qu-6|A payment key stops a second charge.|Check and write must be atomic.
+qu-7|A malformed invoice is set aside.|An ignored dead-letter queue is silent loss.
+rp-1|A replica takes over when a disk dies.|Accidental deletes replicate too.
+rp-2|A bank waits for a second copy to confirm.|A slow replica can stall writes.
+rp-3|A user saves a profile and sees the old name.|Read routing needs to respect recent writes.
+rp-4|A bulk import leaves replicas minutes behind.|Idle systems can make time-based lag misleading.
+rp-5|With N=3, W=2 and R=2 overlap.|Concurrent writes still need ordering.
+rp-6|Three of five nodes can elect a leader.|A minority side must not accept writes.
+cn-1|Two containers can each listen on port 80 internally.|Isolation is weaker than a separate machine.
+cn-2|A service is capped at 512 MB.|CPU limits can throttle and add latency.
+cn-3|Ten services share one base layer.|Deleting a file later does not erase it from earlier layers.
+cn-4|A code edit skips reinstalling packages.|Cached layers can hold outdated packages.
+cn-5|A large job waits for a node with room.|Unrealistic requests waste or overload nodes.
+cn-6|A failing pod is replaced by its controller.|Data on a pod’s own disk can disappear.`.trim().split('\n').map((r) => [`s-${r.split('|')[0]}`, r.split('|').slice(1)]));
+
+const STEPS: [Beat, string][] = [['problem', 'The problem'], ['technique', 'How it works'], ['insight', 'Takeaway'], ['case', 'In practice'], ['recap', 'Watch out']];
 
 function build(id: string): CourseFull {
   const [title, url, data] = PACKS[id]!;
@@ -104,7 +187,8 @@ function build(id: string): CourseFull {
   const chapters = findCourse(id)!.chapters.map((ch) => ({
     ...ch,
     lessons: ch.lessons.map((meta): Lesson => {
-      const [, chain = '', ...text] = rows.get(meta.id)!;
+      const [, chain = '', ...core] = rows.get(meta.id)!;
+      const text = [...core, ...EXTRA.get(meta.id)!];
       const names = chain.split('>');
       const gap = 740 / names.length;
       return {
@@ -114,7 +198,7 @@ function build(id: string): CourseFull {
         sources: [{ title, url }],
         code: [{ file: 'flow.txt', lang: 'bash', source: names.map((n, i) => `${i + 1}. ${n}`).join('\n') }],
         steps: STEPS.map(([beat, label], s) => {
-          const on = Math.round((s * (names.length - 1)) / 2);
+          const on = Math.round((Math.min(s, 2) * (names.length - 1)) / 2);
           return {
             id: `${meta.id}-${s + 1}`,
             beat,

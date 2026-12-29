@@ -4,7 +4,7 @@ import { extras } from '../../data/extras';
 import { flattenCourse } from '../../data/load';
 import { cn } from '../../lib/utils';
 
-const TABS = ['Use cases', 'Assessment', 'Game', 'Cheat sheet'] as const;
+const TABS = ['Use cases', 'Assessment', 'Flashcards', 'Game', 'Cheat sheet'] as const;
 const btn = 'rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink enabled:hover:bg-surface-2';
 const good = 'border-emerald-500 bg-emerald-500/15';
 const bad = 'border-rose-500 bg-rose-500/15';
@@ -46,6 +46,31 @@ function Quiz({ questions }: { questions: string[] }) {
           <button type="button" className={btn} onClick={() => { setPicked({}); setRound(round + 1); }}>Retry</button>
         </p>
       )}
+    </div>
+  );
+}
+
+const pitfall = (l: Lesson) => l.steps.find((s) => s.beat === 'recap')?.description;
+
+/** Cards you miss go to the back of the pile until you know them. */
+function Flashcards({ lessons }: { lessons: Lesson[] }) {
+  const [pile, setPile] = useState(lessons);
+  const [flipped, setFlipped] = useState(false);
+  const card = pile[0];
+  if (!card) {
+    return <button type="button" className={btn} onClick={() => setPile(lessons)}>All cards known. Start again</button>;
+  }
+  const next = (rest: Lesson[]) => { setPile(rest); setFlipped(false); };
+  return (
+    <div className="space-y-3">
+      <p className="font-mono text-[11px] text-muted">{pile.length} of {lessons.length} left</p>
+      <button type="button" aria-live="polite" className={cn(btn, 'min-h-32 w-full text-center')} onClick={() => setFlipped(!flipped)}>
+        {flipped ? takeaway(card) : `${card.title} (tap to flip)`}
+      </button>
+      <div className="flex gap-2">
+        <button type="button" className={btn} onClick={() => next([...pile.slice(1), card])}>Again</button>
+        <button type="button" className={btn} onClick={() => next(pile.slice(1))}>Got it</button>
+      </div>
     </div>
   );
 }
@@ -107,7 +132,7 @@ async function downloadPdf(id: string, title: string, lessons: Lesson[], uses: s
     y += 1.5;
   };
   write(`${title}: cheat sheet`, 16, true);
-  for (const l of lessons) { write(l.title, 11, true); write(takeaway(l)); }
+  for (const l of lessons) { write(l.title, 11, true); write(takeaway(l)); const p = pitfall(l); if (p) write(`Pitfall: ${p}`, 9); }
   write('Real-world use cases', 12, true);
   for (const u of uses) write(`- ${u}`);
   doc.save(`${id}-cheat-sheet.pdf`);
@@ -131,6 +156,7 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
         {data.uses.map((u) => <li key={u}>{u}</li>)}
       </ul>
       <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
+      <div hidden={tab !== 'Flashcards'}><Flashcards lessons={lessons} /></div>
       <div hidden={tab !== 'Game'}><Game lessons={lessons} /></div>
       <div hidden={tab !== 'Cheat sheet'}>
         <button type="button" className={cn(btn, 'mb-4')} onClick={() => { setFailed(false); downloadPdf(course.id, title, lessons, data.uses).catch(() => setFailed(true)); }}>Download PDF</button>
