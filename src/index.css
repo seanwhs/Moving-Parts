@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens — calm paper palette with a technical indigo accent,
+   monospace accents for telemetry. Values are dynamic (theme-aware). */
+:root {
+  --mp-bg: #fafaf7;
+  --mp-surface: #ffffff;
+  --mp-surface-2: #f4f4ef;
+  --mp-ink: #23231f;
+  --mp-muted: #6d6c64;
+  --mp-line: #e7e5de;
+  --mp-accent: #2563eb;
+  --mp-accent-ink: #1d4ed8;
+  --mp-accent-soft: #e9effd;
+
+  /* diagram scene tokens */
+  --sc-fill: #ffffff;
+  --sc-stroke: #b9b6ac;
+  --sc-text: #3a3a34;
+  --sc-sub: #8a887e;
+  --sc-edge: #b3b1a7;
+  --sc-accent: #2563eb;
+  --sc-accent-soft: #e9effd;
+  --sc-success: #16a34a;
+  --sc-success-soft: #e7f6ec;
+  --sc-error: #dc2626;
+  --sc-error-soft: #fdeaea;
+  --sc-warn: #d97706;
+  --sc-zone: #c8c5ba;
+  --sc-grid: #ecebe4;
+}
+
+.dark {
+  --mp-bg: #101214;
+  --mp-surface: #17191d;
+  --mp-surface-2: #1d2025;
+  --mp-ink: #e7e9ee;
+  --mp-muted: #9aa1ab;
+  --mp-line: #2a2e35;
+  --mp-accent: #5c9dff;
+  --mp-accent-ink: #8ab8ff;
+  --mp-accent-soft: #16233c;
+
+  --sc-fill: #1c1f24;
+  --sc-stroke: #3d434c;
+  --sc-text: #dde0e6;
+  --sc-sub: #8b929c;
+  --sc-edge: #4a505a;
+  --sc-accent: #5c9dff;
+  --sc-accent-soft: #1b2a45;
+  --sc-success: #4ade80;
+  --sc-success-soft: #14301f;
+  --sc-error: #f87171;
+  --sc-error-soft: #3a1d1f;
+  --sc-warn: #fbbf24;
+  --sc-zone: #454b55;
+  --sc-grid: #1a1d22;
+}
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --color-paper: var(--mp-bg);
+  --color-surface: var(--mp-surface);
+  --color-surface-2: var(--mp-surface-2);
+  --color-ink: var(--mp-ink);
+  --color-muted: var(--mp-muted);
+  --color-line: var(--mp-line);
+  --color-accent: var(--mp-accent);
+  --color-accent-ink: var(--mp-accent-ink);
+  --color-accent-soft: var(--mp-accent-soft);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--mp-bg);
+    color: var(--mp-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--mp-accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--mp-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ── Diagram scene primitives ──────────────────────────────────────────────
+   The SVG renderer only sets classes and geometry; all color comes from
+   these CSS variables so diagrams follow light/dark themes automatically. */
+.sc-el {
+  transition:
+    opacity 0.45s ease,
+    stroke 0.3s ease,
+    fill 0.3s ease;
+}
+.sc-move {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.75, 0.3, 1),
+    opacity 0.4s ease;
+}
+.sc-pulse {
+  animation: sc-pulse 1.8s ease-in-out infinite;
+}
+.sc-flow {
+  stroke-dasharray: 7 6;
+  animation: sc-dash 0.85s linear infinite;
+}
+@keyframes sc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes sc-dash {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-el,
+  .sc-move {
+    transition: none !important;
+  }
+  .sc-pulse,
+  .sc-flow {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Thin, quiet scrollbars for code and step lists */
+.thin-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--mp-line);
+  border-radius: 8px;
+}

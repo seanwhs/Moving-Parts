@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moving Parts</title>
+    <script>
+      // GitHub Pages serves this file for any unknown path. Stash the real
+      // URL and bounce to the app root; index.html restores it via
+      // history.replaceState before the router boots, so deep links survive.
+      (function () {
+        try {
+          var l = window.location;
+          sessionStorage.setItem('mp-redirect', l.pathname + l.search + l.hash);
+          window.location.replace('__BASE__/');
+        } catch (e) {
+          window.location.replace('/');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    Redirecting…
+  </body>
+</html>
