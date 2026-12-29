@@ -8,7 +8,7 @@ import type { DiagramStep } from './types';
 
 const user = node('user', 'user', 30, 180, 'You');
 const agent = node('rect', 'agent', 140, 185, 'agent.ts', { sublabel: 'your while-loop' });
-const model = node('cloud', 'model', 380, 55, 'Claude', { sublabel: 'the model' });
+const model = node('cloud', 'model', 380, 55, 'LLM', { sublabel: 'the model' });
 const tool = node('rect', 'tool', 600, 195, 'get_weather', { sublabel: 'your function' });
 
 const eUA = edge('e-ua', 'user', 'agent', { label: 'message' });

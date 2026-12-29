@@ -7,7 +7,7 @@ import type { Chapter, Lesson } from '../../types';
 
 const PARALLEL_TS = `// parallel.ts — one response, many tool_use blocks
 const res = await client.messages.create({
-  model: "claude-sonnet-4-5",
+  model: process.env.LLM_MODEL!,
   tools: [getWeather, getTime, getFlight],
   messages,
 });
@@ -72,7 +72,7 @@ const todo = {
 
 const pu = node('user', 'user', 30, 185, 'You');
 const pag = node('rect', 'agent', 140, 195, 'agent.ts');
-const pmo = node('cloud', 'model', 370, 55, 'Claude');
+const pmo = node('cloud', 'model', 370, 55, 'LLM');
 const pt1 = node('rect', 'tool1', 600, 45, 'get_weather', { sublabel: 'independent', w: 140, h: 46 });
 const pt2 = node('rect', 'tool2', 600, 130, 'get_time', { sublabel: 'independent', w: 140, h: 46 });
 const pt3 = node('rect', 'tool3', 600, 215, 'get_flight', { sublabel: 'independent', w: 140, h: 46 });
@@ -94,7 +94,7 @@ const parallelLesson: Lesson = {
     'One response can carry several tool_use blocks. Independent calls fan out concurrently; results fan back in, each addressed to its tool_use id. Latency drops from three round-trips to one.',
   code: [{ file: 'parallel.ts', lang: 'ts', source: PARALLEL_TS }],
   sources: [
-    { title: 'Claude Platform Docs — How tool use works (multiple tools per response)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {
@@ -278,8 +278,8 @@ const parallelLesson: Lesson = {
 const hu = node('user', 'user', 30, 185, 'You');
 const hOrch = node('rect', 'orch', 140, 190, 'orchestrator', { sublabel: 'triage loop' });
 const hSpec = node('rect', 'spec', 420, 190, 'refunds agent', { sublabel: 'specialist loop' });
-const hMo1 = node('cloud', 'model1', 145, 55, 'Claude', { sublabel: 'orchestrator’s', w: 120 });
-const hMo2 = node('cloud', 'model2', 420, 55, 'Claude', { sublabel: 'specialist’s', w: 120 });
+const hMo1 = node('cloud', 'model1', 145, 55, 'LLM', { sublabel: 'orchestrator’s', w: 120 });
+const hMo2 = node('cloud', 'model2', 420, 55, 'LLM', { sublabel: 'specialist’s', w: 120 });
 const hRef = node('db', 'refdb', 620, 195, 'refunds DB', { sublabel: 'specialist tool' });
 const heU = edge('e-u', 'user', 'orch', { label: 'complaint' });
 const heOM = edge('e-om', 'orch', 'model1', { label: 'messages', curve: -0.2 });
@@ -298,8 +298,8 @@ const handoffLesson: Lesson = {
     'A handoff is a tool call whose tool is another agent. The orchestrator compresses the case into a summary; the specialist starts a fresh loop with a fresh context window built around it.',
   code: [{ file: 'handoff.ts', lang: 'ts', source: HANDOFF_TS }],
   sources: [
-    { title: 'Anthropic — Building effective agents (orchestrator-workers)', url: 'https://www.anthropic.com/research/building-effective-agents' },
-    { title: 'Claude Platform Docs — How tool use works', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: agents', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#agents' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {
@@ -494,7 +494,7 @@ const handoffLesson: Lesson = {
 
 const du = node('user', 'user', 30, 185, 'You');
 const dag = node('rect', 'agent', 145, 190, 'agent.ts');
-const dmo = node('cloud', 'model', 385, 60, 'Claude');
+const dmo = node('cloud', 'model', 385, 60, 'LLM');
 const dtodo = node('list', 'todo', 610, 165, 'todo', { sublabel: 'in context', h: 110 });
 const deUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const deAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
@@ -510,8 +510,8 @@ const planLesson: Lesson = {
     'For tasks longer than a few turns, let the model write its checklist into context and update it every turn. The plan anchors attention across the whole run — and shows you exactly where it is.',
   code: [{ file: 'plan.ts', lang: 'ts', source: PLAN_TS }],
   sources: [
-    { title: 'Anthropic — Building effective agents', url: 'https://www.anthropic.com/research/building-effective-agents' },
-    { title: 'Claude Platform Docs — Context windows', url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows' },
+    { title: 'LLM provider docs: agents', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#agents' },
+    { title: 'LLM provider docs: context windows', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#context' },
   ],
   steps: [
     {

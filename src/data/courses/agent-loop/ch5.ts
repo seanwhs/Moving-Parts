@@ -49,7 +49,7 @@ return toolResult(block.id, await getWeather(parsed.data));
 
 const COST_TS = `// cached.ts — the loop that re-bills less
 const res = await client.messages.create({
-  model: "claude-sonnet-4-5",
+  model: process.env.LLM_MODEL!,
   max_tokens: 1024,
   tools: [
     { ...getWeather, cache_control: { type: "ephemeral" } },
@@ -70,7 +70,7 @@ const res = await client.messages.create({
 
 const wu = node('user', 'user', 30, 185, 'You');
 const wag = node('rect', 'agent', 145, 195, 'agent.ts');
-const wmo = node('cloud', 'model', 380, 60, 'Claude');
+const wmo = node('cloud', 'model', 380, 60, 'LLM');
 const wtl = node('rect', 'tool', 590, 205, 'get_weather', { sublabel: 'always 500s' });
 const weUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const weAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
@@ -88,7 +88,7 @@ const doomLesson: Lesson = {
     'A tool that always fails plus a model that always retries equals an infinite loop with an API bill. Detect repetition, cap turns, and exit with the partial work intact.',
   code: [{ file: 'guards.ts', lang: 'ts', source: DOOM_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Tool use: how it works (max_iterations pattern)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {
@@ -256,7 +256,7 @@ const doomLesson: Lesson = {
 
 const vu = node('user', 'user', 30, 185, 'You');
 const vag = node('rect', 'agent', 145, 195, 'agent.ts', { sublabel: 'validate first' });
-const vmo = node('cloud', 'model', 380, 60, 'Claude');
+const vmo = node('cloud', 'model', 380, 60, 'LLM');
 const vtl = node('rect', 'tool', 590, 205, 'get_weather');
 const veUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const veAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
@@ -274,7 +274,7 @@ const hallucinateLesson: Lesson = {
     'Models invent tool names, argument formats, and dates with equal confidence. Validation at the boundary converts hallucination into a recoverable error — silently-valid garbage is the one you must catch.',
   code: [{ file: 'validate.ts', lang: 'ts', source: VALIDATE_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Tool use overview (input_schema)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {
@@ -453,7 +453,7 @@ const hallucinateLesson: Lesson = {
 
 const ku = node('user', 'user', 30, 185, 'You');
 const kag = node('rect', 'agent', 145, 195, 'agent.ts');
-const kmo = node('cloud', 'model', 380, 60, 'Claude', { sublabel: 're-reads everything' });
+const kmo = node('cloud', 'model', 380, 60, 'LLM', { sublabel: 're-reads everything' });
 const kcache = node('db', 'cache', 620, 60, 'prompt cache', { sublabel: 'the prefix' });
 const keUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const keAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
@@ -468,8 +468,8 @@ const costLesson: Lesson = {
     'An agent loop re-bills its whole history every turn, so long runs get quadratic-feeling costs. Prompt caching marks the stable prefix so repeat turns read it at a fraction of the price.',
   code: [{ file: 'cached.ts', lang: 'ts', source: COST_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Prompt caching', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching' },
-    { title: 'Claude Platform Docs — Context windows (token billing)', url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows' },
+    { title: 'LLM provider docs: prompt caching', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#caching' },
+    { title: 'LLM provider docs: context windows', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#context' },
   ],
   steps: [
     {
@@ -646,7 +646,7 @@ const costLesson: Lesson = {
 
 const ru = node('user', 'user', 30, 185, 'You');
 const rag = node('rect', 'agent', 140, 192, 'agent.ts', { sublabel: 'while-loop + guards' });
-const rmo = node('cloud', 'model', 375, 60, 'Claude', { sublabel: 'decides' });
+const rmo = node('cloud', 'model', 375, 60, 'LLM', { sublabel: 'decides' });
 const rtl = node('rect', 'tool', 585, 130, 'tools', { sublabel: 'validated' });
 const rmem = node('list', 'memory', 585, 235, 'context', { sublabel: 'compacted + cached', h: 100 });
 const reUA = edge('e-ua', 'user', 'agent', { label: 'task' });
@@ -665,8 +665,8 @@ const recapLesson: Lesson = {
     'The whole course in one diagram: a while-loop that calls a model, executes validated tools, manages a compacted context, and exits on end_turn — bounded, observable, and entirely yours.',
   code: [{ file: 'agent.ts', lang: 'ts', source: AGENT_TS }],
   sources: [
-    { title: 'Anthropic — Building effective agents', url: 'https://www.anthropic.com/research/building-effective-agents' },
-    { title: 'Claude Platform Docs — How tool use works', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: agents', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#agents' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {

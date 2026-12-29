@@ -6,8 +6,8 @@ import { badge, edge, node, note, scene, token, withStates, zone } from '../../s
 import type { Chapter, Lesson } from '../../types';
 
 export const AGENT_TS = `// agent.ts — the entire agent, in one honest file
-import Anthropic from "@anthropic-ai/sdk";
-const client = new Anthropic();
+import { createClient } from "./llm"; // your provider adapter
+const client = createClient();
 
 const tools = [{
   name: "get_weather",
@@ -29,7 +29,7 @@ export async function runAgent(userMessage: string) {
 
   while (true) {                                  // ← the whole trick
     const res = await client.messages.create({
-      model: "claude-sonnet-4-5",
+      model: process.env.LLM_MODEL!,
       max_tokens: 1024,
       tools,                                      // the contract
       messages,                                   // full history, every time
@@ -60,7 +60,7 @@ export async function runAgent(userMessage: string) {
 /* shared geometry for the loop diagram */
 const u = node('user', 'user', 30, 185, 'You');
 const ag = node('rect', 'agent', 150, 192, 'agent.ts', { sublabel: 'your while-loop' });
-const mo = node('cloud', 'model', 385, 60, 'Claude', { sublabel: 'the model' });
+const mo = node('cloud', 'model', 385, 60, 'LLM', { sublabel: 'the model' });
 const tl = node('rect', 'tool', 595, 200, 'get_weather', { sublabel: 'your function' });
 const eUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const eAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
@@ -80,8 +80,8 @@ const loopLesson: Lesson = {
     'There is no “agent” object in the API. An agent is a while-loop in your code: call the model, run the tools it asks for, feed results back, repeat until it answers.',
   code: [{ file: 'agent.ts', lang: 'ts', source: AGENT_TS }],
   sources: [
-    { title: 'Claude Platform Docs — How tool use works (the agentic loop)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
-    { title: 'Anthropic — Building effective agents (the augmented LLM loop)', url: 'https://www.anthropic.com/research/building-effective-agents' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
+    { title: 'LLM provider docs: agents', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#agents' },
   ],
   steps: [
     {
@@ -346,7 +346,7 @@ export async function runTool(name: string, args: unknown) {
 
 const fu = node('user', 'user', 30, 190, 'You');
 const fag = node('rect', 'agent', 145, 195, 'agent.ts', { sublabel: 'your while-loop' });
-const fmo = node('cloud', 'model', 380, 60, 'Claude', { sublabel: 'the model' });
+const fmo = node('cloud', 'model', 380, 60, 'LLM', { sublabel: 'the model' });
 const ftl = node('rect', 'tool', 590, 205, 'get_weather', { sublabel: 'runs in your app' });
 const feUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const feAM = edge('e-am', 'agent', 'model', { label: 'messages + tools', curve: -0.16 });
@@ -362,8 +362,8 @@ const toolsLesson: Lesson = {
     'Tools are declared up front, in the request: name, description, and a JSON schema for the arguments. The schema is the contract that makes tool_use reliable.',
   code: [{ file: 'agent.ts', lang: 'ts', source: AGENT_TS }, { file: 'tools.ts', lang: 'ts', source: toolsDef }],
   sources: [
-    { title: 'Claude Platform Docs — Tool use overview (schemas, tool_choice)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview' },
-    { title: 'Claude Platform Docs — How tool use works', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
+    
   ],
   steps: [
     {
@@ -558,7 +558,7 @@ const toolsLesson: Lesson = {
 
 const su = node('user', 'user', 30, 185, 'You');
 const sag = node('rect', 'agent', 140, 190, 'agent.ts');
-const smo = node('cloud', 'model', 375, 62, 'Claude');
+const smo = node('cloud', 'model', 375, 62, 'LLM');
 const sbr = node('diamond', 'branch', 420, 250, 'stop_reason?', { w: 120, h: 78 });
 const stl = node('rect', 'tool', 620, 205, 'tools', { sublabel: 'your functions' });
 const seUA = edge('e-ua', 'user', 'agent', { label: 'task' });
@@ -577,7 +577,7 @@ const stopLesson: Lesson = {
     'One string in the response controls the whole loop: "tool_use" means keep going, "end_turn" means the model believes it is finished. Everything else (max_tokens, refusal) is a trap worth handling.',
   code: [{ file: 'agent.ts', lang: 'ts', source: AGENT_TS }],
   sources: [
-    { title: 'Claude Platform Docs — How tool use works (loop keyed on stop_reason)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {
@@ -776,7 +776,7 @@ export async function runAgent(userMessage: string) {
 
 const eu = node('user', 'user', 30, 185, 'You');
 const eag = node('rect', 'agent', 145, 195, 'agent.ts', { sublabel: 'try / catch' });
-const emo = node('cloud', 'model', 380, 60, 'Claude');
+const emo = node('cloud', 'model', 380, 60, 'LLM');
 const etl = node('rect', 'tool', 590, 205, 'get_weather', { sublabel: 'can fail' });
 const eeUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const eeAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
@@ -793,8 +793,8 @@ const errorsLesson: Lesson = {
     'When a tool fails, don’t crash and don’t hide it: return the error as a tool_result. The model can read the stack trace and fix its own arguments — usually in one retry.',
   code: [{ file: 'errors.ts', lang: 'ts', source: ERR_AGENT }],
   sources: [
-    { title: 'Claude Platform Docs — Tool use: how it works (is_error)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
-    { title: 'Claude Platform Docs — API errors (HTTP semantics)', url: 'https://platform.claude.com/docs/en/api/errors' },
+    { title: 'LLM provider docs: errors', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#errors' },
+    
   ],
   steps: [
     {

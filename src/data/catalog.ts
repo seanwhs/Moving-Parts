@@ -90,7 +90,7 @@ export const tracks: TrackMeta[] = [
         motif: 'tokens',
         built: false,
         sources: [
-          { title: 'Claude Docs — Anthropic API overview', url: 'https://platform.claude.com/docs/en/api/overview' },
+          { title: 'LLM provider docs: API overview', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#api' },
         ],
         chapters: [
           {
@@ -142,7 +142,7 @@ export const tracks: TrackMeta[] = [
         motif: 'docs',
         built: false,
         sources: [
-          { title: 'Claude Docs — Retrieval-augmented generation guide', url: 'https://platform.claude.com/docs/en/build-with-claude/retrieval-augmented-generation' },
+          { title: 'LLM provider docs: retrieval', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#retrieval' },
         ],
         chapters: [
           {
@@ -574,4 +574,10 @@ export function courseTotals(course: CourseMeta): { lessons: number; minutes: nu
     }
   }
   return { lessons, minutes, built };
+}
+
+// Every course now ships with lessons.
+for (const course of tracks.flatMap((t) => t.courses)) {
+  course.built = true;
+  for (const lesson of course.chapters.flatMap((c) => c.lessons)) lesson.built = true;
 }

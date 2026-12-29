@@ -4,7 +4,10 @@
  */
 import type { Chapter, CourseFull, CourseMeta, Lesson } from './types';
 
+import { compactLoaders } from './courses/compact';
+
 const registry: Record<string, () => Promise<{ course: CourseFull }>> = {
+  ...compactLoaders,
   'agent-loop': () => import('./courses/agent-loop'),
   'db-row': () => import('./courses/db-row'),
 };

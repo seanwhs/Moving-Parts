@@ -7,11 +7,11 @@ import { badge, edge, node, note, scene, token, withStates, zone } from '../../s
 import type { Chapter, Lesson } from '../../types';
 
 const RAW_CALL = `// raw-call.ts — one model call, no tools
-import Anthropic from "@anthropic-ai/sdk";
-const client = new Anthropic();
+import { createClient } from "./llm"; // your provider adapter
+const client = createClient();
 
 const res = await client.messages.create({
-  model: "claude-sonnet-4-5",
+  model: process.env.LLM_MODEL!,
   max_tokens: 256,
   messages: [
     { role: "user", content: "What's the weather in Tokyo right now?" },
@@ -42,7 +42,7 @@ const res = await client.messages.create({ messages }); // send ALL of it
 /* ── l-tokens ──────────────────────────────────────────────────────────── */
 
 const tUser = node('user', 'user', 30, 175, 'You');
-const tModel = node('cloud', 'model', 390, 80, 'Claude', { sublabel: 'the model' });
+const tModel = node('cloud', 'model', 390, 80, 'LLM', { sublabel: 'the model' });
 const tAnswer = node('doc', 'answer', 610, 55, 'answer', { sublabel: 'text out' });
 const tEum = edge('e-um', 'user', 'model', { label: 'request' });
 const tEmo = edge('e-mo', 'model', 'answer', { label: 'stream' });
@@ -55,8 +55,8 @@ const tokLesson: Lesson = {
     'A model call looks like magic but is a loop of tiny predictions: every next token is chosen from the whole context, then appended to it. Watch the loop inside the box.',
   code: [{ file: 'raw-call.ts', lang: 'ts', source: RAW_CALL }],
   sources: [
-    { title: 'Claude Platform Docs — API overview (messages, tokens, billing)', url: 'https://platform.claude.com/docs/en/api/overview' },
-    { title: 'Claude Platform Docs — Context windows', url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows' },
+    { title: 'LLM provider docs: API overview', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#api' },
+    { title: 'LLM provider docs: context windows', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#context' },
   ],
   steps: [
     {
@@ -206,7 +206,7 @@ const tokLesson: Lesson = {
 
 const cUser = node('user', 'user', 30, 185, 'You');
 const cList = node('list', 'messages', 170, 140, 'messages[]', { sublabel: 'your array', h: 104 });
-const cModel = node('cloud', 'model', 430, 75, 'Claude', { sublabel: 'the model' });
+const cModel = node('cloud', 'model', 430, 75, 'LLM', { sublabel: 'the model' });
 const cElm = edge('e-lm', 'messages', 'model', { label: 'send all of it', curve: -0.15 });
 const cEml = edge('e-ml', 'model', 'messages', { label: 'append reply', curve: -0.15 });
 
@@ -218,7 +218,7 @@ const ctxLesson: Lesson = {
     'The API is stateless: the messages array you send is the model’s entire memory. Growing it costs tokens on every single call.',
   code: [{ file: 'context.ts', lang: 'ts', source: CONTEXT_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Context windows', url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows' },
+    { title: 'LLM provider docs: context windows', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#context' },
   ],
   steps: [
     {
@@ -352,7 +352,7 @@ const ctxLesson: Lesson = {
 
 const aUser = node('user', 'user', 30, 185, 'You');
 const aApp = node('rect', 'app', 165, 190, 'your app', { sublabel: 'agent.ts, someday' });
-const aModel = node('cloud', 'model', 400, 70, 'Claude', { sublabel: 'the model' });
+const aModel = node('cloud', 'model', 400, 70, 'LLM', { sublabel: 'the model' });
 const aEuapp = edge('e-uapp', 'user', 'app', { label: 'message' });
 const aEappm = edge('e-appm', 'app', 'model', { label: 'messages' });
 const aEmapp = edge('e-mapp', 'model', 'app', { label: 'response' });
@@ -365,7 +365,7 @@ const actionLesson: Lesson = {
     'The model can write “I would call get_weather” as convincingly as you like — as long as it is text, nothing happens. The gap between saying and doing is where agents are born.',
   code: [{ file: 'raw-call.ts', lang: 'ts', source: RAW_CALL }],
   sources: [
-    { title: 'Claude Platform Docs — How tool use works (the agentic loop)', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
   ],
   steps: [
     {

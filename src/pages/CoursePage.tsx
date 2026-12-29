@@ -178,7 +178,7 @@ export default function CoursePage() {
       {sources.length > 0 && (
         <section className="mt-8 rounded-2xl border border-line bg-surface p-5" aria-labelledby="course-sources">
           <h2 id="course-sources" className="text-[14px] font-semibold text-ink">
-            Sources this course is checked against
+            Sources and further reading
           </h2>
           <ul className="mt-3 space-y-1.5">
             {sources.map((s) => (

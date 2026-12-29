@@ -158,8 +158,7 @@ tiny accessible primitive set (`Button`, `IconButton`, `ProgressBar`, `Chip`,
 - **Attached content:** none was provided with the request — the curriculum,
   lesson narratives, diagrams, and code samples are all authored for this
   project, researched against the primary documentation in
-  `src/data/sources.ts` (Claude Platform Docs — tool use, context windows,
-  prompt caching; Anthropic's *Building effective agents*; PostgreSQL docs —
+  `src/data/sources.ts` (a vendor-neutral LLM API page in `public/docs/`; PostgreSQL docs —
   B-trees, planner, indexes; NGINX; MDN; Pro Git; MCP; OpenAI docs).
 - **Researched/expanded:** all technical claims (stop_reason semantics,
   tool_use/tool_result flow, 200k-context behavior, cache_control mechanics,

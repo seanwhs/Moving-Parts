@@ -10,7 +10,7 @@ export async function runAgent(userMessage: string) {
   const messages = [{ role: "user", content: userMessage }];
   while (true) {
     const res = await client.messages.create({
-      model: "claude-sonnet-4-5",
+      model: process.env.LLM_MODEL!,
       max_tokens: 1024,
       tools,
       messages,                      // grows every iteration
@@ -34,7 +34,7 @@ function compact(messages: Message[]): Message[] {
   const old = messages.slice(0, -8);
 
   const summary = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: process.env.LLM_MODEL!,
     max_tokens: 700,
     messages: [
       { role: "user", content:
@@ -73,7 +73,7 @@ async function searchDocs({ query }: { query: string }) {
 
 const fu = node('user', 'user', 30, 185, 'You');
 const fag = node('rect', 'agent', 145, 195, 'agent.ts');
-const fmo = node('cloud', 'model', 380, 60, 'Claude', { sublabel: '200k window' });
+const fmo = node('cloud', 'model', 380, 60, 'LLM', { sublabel: '200k window' });
 const ftl = node('rect', 'tool', 590, 205, 'tools');
 const fwin = node('list', 'window', 620, 55, 'context', { sublabel: 'fill level', h: 100 });
 const feUA = edge('e-ua', 'user', 'agent', { label: 'task' });
@@ -92,7 +92,7 @@ const fillLesson: Lesson = {
     'Every turn appends to the messages array and every call re-sends all of it. Context grows monotonically until the model starts forgetting the middle — or the API refuses the request.',
   code: [{ file: 'window.ts', lang: 'ts', source: FILL_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Context windows', url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows' },
+    { title: 'LLM provider docs: context windows', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#context' },
   ],
   steps: [
     {
@@ -265,7 +265,7 @@ const fillLesson: Lesson = {
 
 const cu = node('user', 'user', 30, 185, 'You');
 const cag = node('rect', 'agent', 145, 195, 'agent.ts', { sublabel: 'now with compaction' });
-const cmo = node('cloud', 'model', 380, 60, 'Claude');
+const cmo = node('cloud', 'model', 380, 60, 'LLM');
 const cold = node('doc', 'old', 580, 40, 'old turns', { sublabel: 'to summarize' });
 const csum = node('doc', 'sum', 580, 215, 'summary', { sublabel: 'the essence' });
 const ceUA = edge('e-ua', 'user', 'agent', { label: 'task' });
@@ -283,8 +283,8 @@ const compactLesson: Lesson = {
     'When the window pressure builds, fold the old conversation into a summary document, keep the recent turns verbatim, and continue with a much smaller array.',
   code: [{ file: 'compact.ts', lang: 'ts', source: COMPACT_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Context windows (context management)', url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows' },
-    { title: 'Anthropic — Building effective agents', url: 'https://www.anthropic.com/research/building-effective-agents' },
+    { title: 'LLM provider docs: context windows', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#context' },
+    { title: 'LLM provider docs: agents', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#agents' },
   ],
   steps: [
     {
@@ -474,7 +474,7 @@ const compactLesson: Lesson = {
 
 const ru = node('user', 'user', 30, 185, 'You');
 const rag = node('rect', 'agent', 145, 195, 'agent.ts');
-const rmo = node('cloud', 'model', 380, 60, 'Claude');
+const rmo = node('cloud', 'model', 380, 60, 'LLM');
 const rdb = node('db', 'docs', 590, 45, 'docs', { sublabel: 'your corpus' });
 const rctx = node('list', 'context', 590, 250, 'context', { sublabel: 'injected chunks', h: 95 });
 const reUA = edge('e-ua', 'user', 'agent', { label: 'question' });
@@ -492,8 +492,8 @@ const ragLesson: Lesson = {
     'RAG is not a special API — it is the same agent loop with one more tool: search. The model asks for evidence, your code fetches it from the corpus, and the chunks enter context as citations.',
   code: [{ file: 'retrieve.ts', lang: 'ts', source: RAG_TS }],
   sources: [
-    { title: 'Claude Platform Docs — Tool use: how it works', url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works' },
-    { title: 'Anthropic — Building effective agents', url: 'https://www.anthropic.com/research/building-effective-agents' },
+    { title: 'LLM provider docs: tool calling', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#tools' },
+    { title: 'LLM provider docs: agents', url: import.meta.env.BASE_URL + 'docs/llm-apis.html#agents' },
   ],
   steps: [
     {
