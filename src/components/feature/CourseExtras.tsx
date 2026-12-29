@@ -1,0 +1,146 @@
+import { useState } from 'react';
+import type { CourseFull, Lesson } from '../../data/types';
+import { extras } from '../../data/extras';
+import { flattenCourse } from '../../data/load';
+import { cn } from '../../lib/utils';
+
+const TABS = ['Use cases', 'Assessment', 'Game', 'Cheat sheet'] as const;
+const btn = 'rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink enabled:hover:bg-surface-2';
+const good = 'border-emerald-500 bg-emerald-500/15';
+const bad = 'border-rose-500 bg-rose-500/15';
+
+/** Deterministic shuffle: stable across renders, different per seed. */
+function mix<T>(items: T[], seed: string): T[] {
+  const rank = (i: number) => [...`${seed}:${i}`].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+  return items.map((v, i) => [rank(i), v] as const).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+}
+
+const takeaway = (l: Lesson) => l.summary ?? l.steps.at(-1)?.description ?? '';
+
+function Quiz({ questions }: { questions: string[] }) {
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const [round, setRound] = useState(0);
+  const score = questions.filter((q, i) => picked[i] === q.split('|')[1]).length;
+  const done = Object.keys(picked).length === questions.length;
+  return (
+    <div className="space-y-5">
+      {questions.map((q, i) => {
+        const [prompt, right = '', ...wrong] = q.split('|');
+        return (
+          <fieldset key={q}>
+            <legend className="mb-2 text-[13.5px] font-medium text-ink">{i + 1}. {prompt}</legend>
+            <div className="flex flex-col gap-1.5">
+              {mix([right, ...wrong], `${round}${q}`).map((o) => (
+                <button key={o} type="button" disabled={i in picked} onClick={() => setPicked({ ...picked, [i]: o })}
+                  className={cn(btn, i in picked && o === right && good, picked[i] === o && o !== right && bad)}>
+                  {o}{i in picked && o === right ? ' ✓' : picked[i] === o ? ' ✗' : ''}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        );
+      })}
+      {done && (
+        <p role="status" className="text-[14px] text-ink">
+          Score: {score} / {questions.length}. {score >= questions.length * 0.75 ? 'Passed.' : 'Review the lessons and retry.'}{' '}
+          <button type="button" className={btn} onClick={() => { setPicked({}); setRound(round + 1); }}>Retry</button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Match each takeaway to its lesson. Three lives; streaks score extra. */
+function Game({ lessons }: { lessons: Lesson[] }) {
+  const [g, setG] = useState({ round: 0, turn: 0, lives: 3, score: 0, streak: 0 });
+  const [pick, setPick] = useState<string | null>(null);
+  const deck = mix(lessons, `deck${g.round}`);
+  const card = deck[g.turn];
+  const over = g.lives === 0 || !card;
+  if (over && pick === null) {
+    return (
+      <div role="status" className="text-[14px] text-ink">
+        Game over. Score: {g.score}{' '}
+        <button type="button" className={btn} onClick={() => setG({ round: g.round + 1, turn: 0, lives: 3, score: 0, streak: 0 })}>Play again</button>
+      </div>
+    );
+  }
+  if (!card) return null;
+  const others = mix(lessons.filter((l) => l.id !== card.id), card.id + g.round).slice(0, 2);
+  const answer = (id: string) => {
+    const ok = id === card.id;
+    setPick(id);
+    setG({ ...g, lives: g.lives - (ok ? 0 : 1), streak: ok ? g.streak + 1 : 0, score: g.score + (ok ? 10 + 2 * g.streak : 0) });
+  };
+  return (
+    <div>
+      <p className="font-mono text-[11px] text-muted">Card {g.turn + 1}/{deck.length} · Lives {g.lives} · Score {g.score} · Streak {g.streak}</p>
+      <p className="my-3 text-[14px] text-ink">Which lesson is this? “{takeaway(card)}”</p>
+      <div className="flex flex-col gap-1.5">
+        {mix([card, ...others], `${g.round}${card.id}`).map((l) => (
+          <button key={l.id} type="button" disabled={pick !== null} onClick={() => answer(l.id)}
+            className={cn(btn, pick !== null && l.id === card.id && good, pick === l.id && l.id !== card.id && bad)}>
+            {l.title}{pick !== null && l.id === card.id ? ' ✓' : pick === l.id ? ' ✗' : ''}
+          </button>
+        ))}
+      </div>
+      {pick !== null && (
+        <button type="button" className={cn(btn, 'mt-3')} onClick={() => { setPick(null); setG({ ...g, turn: g.turn + 1 }); }}>Next</button>
+      )}
+    </div>
+  );
+}
+
+async function downloadPdf(id: string, title: string, lessons: Lesson[], uses: string[]) {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  let y = 18;
+  const write = (text: string, size = 10, bold = false) => {
+    // Built-in PDF fonts lack these symbols.
+    const safe = text.replace(/→/g, '->').replace(/≤/g, '<=').replace(/≥/g, '>=');
+    doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(size);
+    for (const line of doc.splitTextToSize(safe, 180) as string[]) {
+      if (y > 282) { doc.addPage(); y = 18; }
+      doc.text(line, 15, y);
+      y += size * 0.5;
+    }
+    y += 1.5;
+  };
+  write(`${title}: cheat sheet`, 16, true);
+  for (const l of lessons) { write(l.title, 11, true); write(takeaway(l)); }
+  write('Real-world use cases', 12, true);
+  for (const u of uses) write(`- ${u}`);
+  doc.save(`${id}-cheat-sheet.pdf`);
+}
+
+export function CourseExtras({ course, title }: { course: CourseFull; title: string }) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Use cases');
+  const [failed, setFailed] = useState(false);
+  const data = extras[course.id];
+  if (!data) return null;
+  const lessons = flattenCourse(course).map((f) => f.lesson);
+  return (
+    <section className="mt-8 rounded-2xl border border-line bg-surface p-5" aria-label="Practice and reference">
+      <div className="mb-4 flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={cn(btn, tab === t && 'bg-accent-soft font-medium')}>{t}</button>
+        ))}
+      </div>
+      {/* Panels stay mounted so progress survives tab switches. */}
+      <ul hidden={tab !== 'Use cases'} className="space-y-2 text-[13.5px] text-ink">
+        {data.uses.map((u) => <li key={u}>{u}</li>)}
+      </ul>
+      <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
+      <div hidden={tab !== 'Game'}><Game lessons={lessons} /></div>
+      <div hidden={tab !== 'Cheat sheet'}>
+        <button type="button" className={cn(btn, 'mb-4')} onClick={() => { setFailed(false); downloadPdf(course.id, title, lessons, data.uses).catch(() => setFailed(true)); }}>Download PDF</button>
+        {failed && <p role="alert" className="mb-3 text-[13px] text-ink">The PDF could not be created. Try again.</p>}
+        <dl className="space-y-3 text-[13px]">
+          {lessons.map((l) => (
+            <div key={l.id}><dt className="font-medium text-ink">{l.title}</dt><dd className="text-muted">{takeaway(l)}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}

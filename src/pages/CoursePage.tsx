@@ -5,6 +5,7 @@ import { findCourse, trackOf, courseTotals } from '../data/catalog';
 import { builtLessonIds, loadCourse } from '../data/load';
 import type { CourseFull } from '../data/types';
 import { completedCount, useProgress, lessonProgress } from '../hooks/useProgress';
+import { CourseExtras } from '../components/feature/CourseExtras';
 import { MiniMotif } from '../components/feature/MiniMotif';
 import { Button, ProgressBar } from '../components/ui/primitives';
 import { NotFoundCard } from './NotFoundPage';
@@ -173,6 +174,8 @@ export default function CoursePage() {
           </section>
         ))}
       </div>
+
+      {full && full.id === course.id && <CourseExtras key={full.id} course={full} title={course.title} />}
 
       {/* sources */}
       {sources.length > 0 && (
