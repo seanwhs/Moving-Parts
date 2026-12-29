@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { CourseFull, Lesson } from '../../data/types';
+import { LabPanel } from './LabPanel';
+import { labs } from '../../data/labs';
 import { extras } from '../../data/extras';
 import { flattenCourse } from '../../data/load';
 import { cn } from '../../lib/utils';
 
-const TABS = ['Use cases', 'Assessment', 'Flashcards', 'Game', 'Cheat sheet'] as const;
+const TABS = ['Use cases', 'Assessment', 'Flashcards', 'Lab', 'Game', 'Cheat sheet'] as const;
 const btn = 'rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink enabled:hover:bg-surface-2';
 const good = 'border-emerald-500 bg-emerald-500/15';
 const bad = 'border-rose-500 bg-rose-500/15';
@@ -157,6 +159,7 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
       </ul>
       <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
       <div hidden={tab !== 'Flashcards'}><Flashcards lessons={lessons} /></div>
+      <div hidden={tab !== 'Lab'}>{labs[course.id]?.map((l) => <LabPanel key={l.title} lab={l} />)}</div>
       <div hidden={tab !== 'Game'}><Game lessons={lessons} /></div>
       <div hidden={tab !== 'Cheat sheet'}>
         <button type="button" className={cn(btn, 'mb-4')} onClick={() => { setFailed(false); downloadPdf(course.id, title, lessons, data.uses).catch(() => setFailed(true)); }}>Download PDF</button>

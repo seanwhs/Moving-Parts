@@ -1,6 +1,7 @@
 /** Compact courses: one line per lesson = id|node>node>node|problem|technique|insight */
 import { findCourse } from '../catalog';
 import { edge, node, scene, token } from '../scene-kit';
+import { llmCode } from './llm-code';
 import type { Beat, CourseFull, Lesson } from '../types';
 
 const PACKS: Record<string, [string, string, string]> = {
@@ -196,7 +197,7 @@ function build(id: string): CourseFull {
         summary: text[2],
         metricLabels: { turn: null, toolCalls: null, context: null, cost: null },
         sources: [{ title, url }],
-        code: [{ file: 'flow.txt', lang: 'bash', source: names.map((n, i) => `${i + 1}. ${n}`).join('\n') }],
+        code: llmCode[meta.id] ? [{ file: 'demo.py', lang: 'python', source: llmCode[meta.id]! }] : [{ file: 'flow.txt', lang: 'bash', source: names.map((n, i) => `${i + 1}. ${n}`).join('\n') }],
         steps: STEPS.map(([beat, label], s) => {
           const on = Math.round((Math.min(s, 2) * (names.length - 1)) / 2);
           return {
