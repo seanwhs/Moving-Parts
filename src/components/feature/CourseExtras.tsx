@@ -2,11 +2,12 @@ import { useState } from 'react';
 import type { CourseFull, Lesson } from '../../data/types';
 import { LabPanel } from './LabPanel';
 import { labs } from '../../data/labs';
+import { practice } from '../../data/practice';
 import { extras } from '../../data/extras';
 import { flattenCourse } from '../../data/load';
 import { cn } from '../../lib/utils';
 
-const TABS = ['Use cases', 'Assessment', 'Flashcards', 'Lab', 'Game', 'Cheat sheet'] as const;
+const TABS = ['Use cases', 'Assessment', 'Flashcards', 'Lab', 'Challenges', 'Project', 'Glossary', 'Game', 'Cheat sheet'] as const;
 const btn = 'rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink enabled:hover:bg-surface-2';
 const good = 'border-emerald-500 bg-emerald-500/15';
 const bad = 'border-rose-500 bg-rose-500/15';
@@ -118,6 +119,49 @@ function Game({ lessons }: { lessons: Lesson[] }) {
   );
 }
 
+/** Browser storage can be blocked, so reads and writes are best effort. */
+function useSaved(key: string) {
+  const [value, setValue] = useState<number[]>(() => {
+    try { return JSON.parse(localStorage.getItem(key) ?? '[]') as number[]; } catch { return []; }
+  });
+  const save = (next: number[]) => {
+    setValue(next);
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* keep in memory */ }
+  };
+  return [value, save] as const;
+}
+
+function Project({ id, items }: { id: string; items: string[] }) {
+  const [done, setDone] = useSaved(`moving-parts.project.${id}`);
+  const [goal, ...steps] = items;
+  return (
+    <div className="space-y-2 text-[13.5px] text-ink">
+      <h3 className="font-semibold">{goal}</h3>
+      {steps.map((s, i) => (
+        <label key={s} className="flex gap-2">
+          <input type="checkbox" checked={done.includes(i)} onChange={() => setDone(done.includes(i) ? done.filter((d) => d !== i) : [...done, i])} />
+          {s}
+        </label>
+      ))}
+      <p role="status" className="text-muted">{done.length} of {steps.length} done. Saved in this browser.</p>
+    </div>
+  );
+}
+
+function Glossary({ terms }: { terms: string[][] }) {
+  const [query, setQuery] = useState('');
+  const found = terms.filter((t) => t.join(' ').toLowerCase().includes(query.toLowerCase()));
+  return (
+    <div className="text-[13px] text-ink">
+      <input type="search" aria-label="Search glossary" placeholder="Search terms" value={query} onChange={(e) => setQuery(e.target.value)} className="mb-3 w-full rounded-lg border border-line bg-surface px-3 py-2" />
+      <dl className="space-y-2">
+        {found.map(([term, meaning]) => <div key={term}><dt className="font-medium">{term}</dt><dd className="text-muted">{meaning}</dd></div>)}
+      </dl>
+      {found.length === 0 && <p>No matching term.</p>}
+    </div>
+  );
+}
+
 async function downloadPdf(id: string, title: string, lessons: Lesson[], uses: string[]) {
   const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -135,6 +179,8 @@ async function downloadPdf(id: string, title: string, lessons: Lesson[], uses: s
   };
   write(`${title}: cheat sheet`, 16, true);
   for (const l of lessons) { write(l.title, 11, true); write(takeaway(l)); const p = pitfall(l); if (p) write(`Pitfall: ${p}`, 9); }
+  write('Glossary', 12, true);
+  for (const [term, meaning] of practice[id]?.glossary ?? []) write(`${term}: ${meaning}`);
   write('Real-world use cases', 12, true);
   for (const u of uses) write(`- ${u}`);
   doc.save(`${id}-cheat-sheet.pdf`);
@@ -160,6 +206,13 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
       <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
       <div hidden={tab !== 'Flashcards'}><Flashcards lessons={lessons} /></div>
       <div hidden={tab !== 'Lab'}>{labs[course.id]?.map((l) => <LabPanel key={l.title} lab={l} />)}</div>
+      <div hidden={tab !== 'Challenges'} className="space-y-2 text-[13.5px] text-ink">
+        {practice[course.id]?.challenges.map(([problem, fix]) => (
+          <details key={problem} className="rounded-lg border border-line p-3"><summary className="cursor-pointer">{problem}. What would you do?</summary><p className="mt-2 text-muted">{fix}</p></details>
+        ))}
+      </div>
+      <div hidden={tab !== 'Project'}><Project id={course.id} items={practice[course.id]?.project ?? []} /></div>
+      <div hidden={tab !== 'Glossary'}><Glossary terms={practice[course.id]?.glossary ?? []} /></div>
       <div hidden={tab !== 'Game'}><Game lessons={lessons} /></div>
       <div hidden={tab !== 'Cheat sheet'}>
         <button type="button" className={cn(btn, 'mb-4')} onClick={() => { setFailed(false); downloadPdf(course.id, title, lessons, data.uses).catch(() => setFailed(true)); }}>Download PDF</button>

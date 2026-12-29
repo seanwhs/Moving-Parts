@@ -15,6 +15,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LabPanel } from '../components/feature/LabPanel';
+import { labs } from '../data/labs';
 import { findCourse, trackOf } from '../data/catalog';
 import { flattenCourse, loadCourse } from '../data/load';
 import type { CourseFull, DiagramStep } from '../data/types';
@@ -25,7 +27,6 @@ import { StepList } from '../components/diagram/StepList';
 import { Button, Skeleton } from '../components/ui/primitives';
 import { lessonProgress, useProgress } from '../hooks/useProgress';
 import { NotFoundCard } from './NotFoundPage';
-import { SITE } from '../lib/site';
 import { cn } from '../lib/utils';
 
 export default function LessonPage() {
@@ -229,7 +230,7 @@ export default function LessonPage() {
               ))}
             </ul>
             <p className="mt-2.5 text-[10.5px] text-muted/70">
-              Checked against the primary documentation ({SITE.sourcesCheckedOn}).
+              Further reading. Verify details against these sources.
             </p>
           </div>
 
@@ -249,6 +250,12 @@ export default function LessonPage() {
       </div>
 
       {/* prev / next */}
+      {labs[course.id] && (
+        <details key={course.id} className="mt-6 rounded-2xl border border-line bg-surface p-4">
+          <summary className="cursor-pointer text-[14px] font-semibold text-ink">Try the course lab</summary>
+          <div className="mt-4">{labs[course.id]!.map((l) => <LabPanel key={l.title} lab={l} />)}</div>
+        </details>
+      )}
       <nav className="mt-10 grid gap-3 sm:grid-cols-2" aria-label="Lesson navigation">
         {prev ? (
           <Link
