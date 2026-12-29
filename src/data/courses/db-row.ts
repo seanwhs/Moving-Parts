@@ -56,7 +56,7 @@ CREATE INDEX users_org_created_idx
 -- (single descending walk, no sort step)
 
 -- but NOT: WHERE created_at > now() - '1 day'::interval
--- (skipping the leading column breaks the sort order)
+-- (no leading-column filter; PG18+ may skip scan)
 
 -- covering index: index-only scans skip the heap entirely
 CREATE INDEX users_org_covering ON users (org_id) INCLUDE (email, name);
@@ -1012,7 +1012,7 @@ const compositeLesson: Lesson = {
   title: 'Composite & covering indexes',
   minutes: 6,
   summary:
-    'One index on (org_id, created_at) serves filters, sorts, and — when it INCLUDEs the wide columns — index-only scans. But skip the leading column and the whole order breaks.',
+    'One index on (org_id, created_at) serves filters, sorts, and — when it INCLUDEs the wide columns — index-only scans. Skip the leading column and it helps far less, though PostgreSQL 18 can sometimes skip-scan.',
   code: [{ file: 'composite.sql', lang: 'sql', source: COMPOSITE_TS }],
   sources: [
     { title: 'PostgreSQL Docs — Chapter 11. Indexes (multicolumn, covering)', url: 'https://www.postgresql.org/docs/current/indexes.html' },
@@ -1060,9 +1060,9 @@ const compositeLesson: Lesson = {
     {
       id: 'dc-3',
       beat: 'case',
-      label: 'Skip the leading column, lose the index',
+      label: 'Skipping the leading column costs you',
       description:
-        'Filter on created_at alone and the tree is useless — dates are scattered across all orgs. The planner falls back to a seq scan or a worse index.',
+        'Without a filter on org_id, matching rows are spread across the index. Older PostgreSQL often scans far more; version 18 can skip between groups when the leading column has few distinct values.',
       metrics: { turn: 1, toolCalls: 0, context: 'seq scan', cost: '21718.00' },
       scene: withStates(
         scene(

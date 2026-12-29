@@ -8,7 +8,7 @@ export const missions: Record<string, Mission[]> = {
   'Chunk count': [['Fit 8,000 or more tokens into at most 10 chunks', (v, r) => v[0]! >= 8000 && r[0]! <= 10], ['Embed no duplicate text', (v) => v[2] === 0]],
   'Scan or B-tree?': [['Make an index lookup need 6 or more pages', (_, r) => r[1]! >= 6], ['Search 1 billion rows in 5 pages or fewer', (v, r) => v[0] === 1000 && r[1]! <= 5]],
   'Round robin vs least loaded': [['Make both strategies tie', (_, r) => r[0] === r[1]], ['With slow cost 10+, get round robin below 200', (v, r) => v[2]! >= 10 && r[0]! < 200]],
-  'Where the time goes': [['Get a new connection under 100 ms', (_, r) => r[0]! < 100], ['With 200+ ms of server work, keep reuse under 250 ms', (v, r) => v[1]! >= 200 && r[1]! < 250]],
+  'Where the time goes': [['Get a new connection under 100 ms', (_, r) => r[0]! < 100], ['With 200+ ms of server work, keep reuse under 250 ms', (v, r) => v[1]! >= 200 && r[2]! < 250]],
   'TTL trade-off': [['Need fewer than 100 refreshes a day', (_, r) => r[1]! < 100], ['Keep staleness to 2 minutes or less', (v) => v[0]! <= 120]],
   'Snapshot sharing': [['Make Git need 40 times fewer blobs', (_, r) => r[0]! >= 40 * r[1]!], ['Shrink the saving to under 5 times', (_, r) => r[0]! < 5 * r[1]!]],
   'LRU cache': [['Drive the hit rate to 0%', (_, r) => r[0] === 0], ['With 8+ hot keys, reach a 70% hit rate', (v, r) => v[1]! >= 8 && r[0]! >= 70]],

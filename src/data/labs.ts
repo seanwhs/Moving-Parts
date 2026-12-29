@@ -62,7 +62,7 @@ export const labs: Record<string, Lab[]> = {
   'http-request': [{
     title: 'Where the time goes',
     inputs: [['Round trip (ms)', 5, 300, 80, 5], ['Server work (ms)', 0, 500, 50, 10]],
-    run: ([r = 0, w = 0]) => ({ rows: [['New TCP + TLS 1.3 connection', 3 * r + w, 'ms'], ['Reused connection', r + w, 'ms']], note: 'Time to first byte, ignoring DNS and transfer time.' }),
+    run: ([r = 0, w = 0]) => ({ rows: [['New TCP + TLS 1.3 connection', 3 * r + w, 'ms'], ['New HTTP/3 connection', 2 * r + w, 'ms'], ['Reused connection', r + w, 'ms']], note: 'Time to first byte, ignoring DNS and transfer time.' }),
   }],
   dns: [{
     title: 'TTL trade-off',

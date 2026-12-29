@@ -3,11 +3,12 @@ import type { CourseFull, Lesson } from '../../data/types';
 import { CourseLab } from './CourseLab';
 import { practice } from '../../data/practice';
 import { more } from '../../data/more';
+import { current } from '../../data/current';
 import { extras } from '../../data/extras';
 import { flattenCourse } from '../../data/load';
 import { cn } from '../../lib/utils';
 
-const TABS = ['Use cases', 'Assessment', 'Flashcards', 'Lab', 'Challenges', 'Project', 'Glossary', 'Game', 'Cheat sheet'] as const;
+const TABS = ['Use cases', 'What’s current', 'Assessment', 'Flashcards', 'Lab', 'Challenges', 'Project', 'Glossary', 'Game', 'Cheat sheet'] as const;
 const btn = 'rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink enabled:hover:bg-surface-2';
 const good = 'border-emerald-500 bg-emerald-500/15';
 const bad = 'border-rose-500 bg-rose-500/15';
@@ -187,6 +188,7 @@ function Projects({ id }: { id: string }) {
 
 const HOW: Record<(typeof TABS)[number], string> = {
   'Use cases': 'Pick one that resembles your work and name the part of this course it depends on.',
+  'What’s current': 'Researched updates as of 29 December 2026. Open the source, then test the claim on your own setup.',
   Assessment: 'Answer every question before reviewing. Six of eight correct is a pass.',
   Flashcards: 'Say the answer aloud before flipping. Choose Again if you hesitated.',
   Lab: 'Predict what a slider will do, move it, then explain any surprise. Finish both missions, then write code until the tests pass. Try before opening the solution.',
@@ -255,6 +257,16 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
       <ul hidden={tab !== 'Use cases'} className="space-y-2 text-[13.5px] text-ink">
         {data.uses.map((u) => <li key={u}>{u}</li>)}
       </ul>
+      <div hidden={tab !== 'What’s current'} className="space-y-3 text-[13.5px] text-ink">
+        {current[course.id]?.map(([head, note, source, url]) => (
+          <article key={head} className="rounded-xl border border-line p-4">
+            <h3 className="font-semibold">{head}</h3>
+            <p className="my-1">{note}</p>
+            <a href={url} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline">{source}</a>
+          </article>
+        ))}
+        {!current[course.id] && <p>No researched updates for this course yet.</p>}
+      </div>
       <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
       <div hidden={tab !== 'Flashcards'}><Flashcards lessons={lessons} /></div>
       <div hidden={tab !== 'Lab'}><CourseLab courseId={course.id} /></div>
