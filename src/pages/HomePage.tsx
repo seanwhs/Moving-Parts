@@ -1,14 +1,11 @@
 import { Link } from 'react-router';
-import { ArrowRight, BookOpenCheck, Clock, PlayCircle } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, Clock } from 'lucide-react';
 import { tracks, findCourse, courseTotals } from '../data/catalog';
-import { teaserSteps } from '../data/teaser';
 import { sourceRegistry } from '../data/sources';
-import { DiagramPlayer } from '../components/diagram/DiagramPlayer';
+import { Hero } from '../components/feature/Hero';
 import { TrackSection } from '../components/feature/CourseCatalog';
 import { BeatsExplainer } from '../components/feature/BeatsExplainer';
-import { Button } from '../components/ui/primitives';
 import { useProgress } from '../hooks/useProgress';
-import { SITE } from '../lib/site';
 import { formatHours } from '../lib/utils';
 
 export default function HomePage() {
@@ -18,56 +15,7 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20">
-      {/* ── hero ─────────────────────────────────────────────────────────── */}
-      <section className="grid items-center gap-10 pt-12 pb-14 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
-        <div>
-          <p className="font-mono text-[12px] tracking-widest text-accent uppercase">
-            animated-diagram lessons
-          </p>
-          <h1 className="mt-3 text-4xl leading-[1.1] font-semibold tracking-tight text-ink sm:text-[44px]">
-            Understand it by
-            <br />
-            watching it run.
-          </h1>
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted">
-            {SITE.description} Step through an agent calling its tools, a database finding one
-            row, a load balancer carrying a million users — with the code next to the diagram.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link to={`/course/${recommended.id}`}>
-              <Button size="lg">
-                <PlayCircle size={18} aria-hidden /> Start the recommended course
-              </Button>
-            </Link>
-            <Link to="/courses">
-              <Button size="lg" variant="outline">
-                Browse all courses <ArrowRight size={16} aria-hidden />
-              </Button>
-            </Link>
-          </div>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-muted">
-            <li>Free</li>
-            <li>No sign-in required</li>
-            <li>Progress stays in your browser</li>
-            <li>Keyboard steppable — <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px]">←</kbd> <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px]">→</kbd></li>
-          </ul>
-        </div>
-
-        <div>
-          <div className="mb-2.5 flex items-center justify-between px-1">
-            <span className="font-mono text-[11px] tracking-wide text-muted uppercase">
-              live demo — the agent loop
-            </span>
-            <Link
-              to="/course/agent-loop/lesson/l-loop"
-              className="text-[12px] text-accent hover:underline"
-            >
-              full lesson →
-            </Link>
-          </div>
-          <DiagramPlayer steps={teaserSteps} autoPlay compact paceMs={3400} />
-        </div>
-      </section>
+      <Hero startId={recommended.id} />
 
       {/* ── continue / recommended band ──────────────────────────────────── */}
       <section className="grid gap-4 sm:grid-cols-2">
@@ -111,16 +59,15 @@ export default function HomePage() {
         <div className="flex items-center gap-2.5">
           <BookOpenCheck size={18} className="text-accent" aria-hidden />
           <h2 id="src" className="text-lg font-semibold text-ink">
-            Checked against the sources
+            Sources and further reading
           </h2>
         </div>
         <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted">
-          Lesson content is written against primary documentation, not vibes. Page counts are
-          approximate, measured {SITE.sourcesCheckedOn}.
+          Use these to go deeper and to verify what you read in the lessons.
         </p>
         <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {sourceRegistry.slice(0, 4).map((s) => (
-            <li key={s.id} className="flex items-start justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
+            <li key={s.id} className="flex min-w-0 items-start justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
               <div className="min-w-0">
                 <a
                   href={s.url}

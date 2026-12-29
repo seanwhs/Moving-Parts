@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CourseFull, Lesson } from '../../data/types';
 import { CourseLab } from './CourseLab';
 import { practice } from '../../data/practice';
+import { more } from '../../data/more';
 import { extras } from '../../data/extras';
 import { flattenCourse } from '../../data/load';
 import { cn } from '../../lib/utils';
@@ -130,8 +131,8 @@ function useSaved(key: string) {
   return [value, save] as const;
 }
 
-function Project({ id, items }: { id: string; items: string[] }) {
-  const [done, setDone] = useSaved(`moving-parts.project.${id}`);
+function Project({ storageKey, items }: { storageKey: string; items: string[] }) {
+  const [done, setDone] = useSaved(storageKey);
   const [goal, ...steps] = items;
   return (
     <div className="space-y-2 text-[13.5px] text-ink">
@@ -146,6 +147,55 @@ function Project({ id, items }: { id: string; items: string[] }) {
     </div>
   );
 }
+
+function Challenges({ id }: { id: string }) {
+  const all = [...(practice[id]?.challenges ?? []), ...(more[id]?.challenges ?? [])];
+  const [solved, setSolved] = useSaved(`moving-parts.challenges.${id}`);
+  return (
+    <div className="space-y-3 text-[13.5px] text-ink">
+      <p className="font-medium">{solved.length} of {all.length} solved</p>
+      {all.map(([problem, fix], i) => (
+        <details key={problem} className={cn('rounded-xl border p-4', solved.includes(i) ? good : 'border-line')}>
+          <summary className="cursor-pointer font-medium">Incident {i + 1}: {problem}</summary>
+          <textarea aria-label={`Your plan for incident ${i + 1}`} rows={3} placeholder="Likely cause, how you would confirm it, and the fix" className="my-3 w-full rounded-lg border border-line bg-surface p-2" />
+          <details><summary className="cursor-pointer text-accent-ink">Compare with a suggested fix</summary><p className="mt-2">{fix}</p></details>
+          <label className="mt-3 flex gap-2"><input type="checkbox" checked={solved.includes(i)} onChange={() => setSolved(solved.includes(i) ? solved.filter((s) => s !== i) : [...solved, i])} />My plan covered this</label>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function Projects({ id }: { id: string }) {
+  const levels = [
+    ['Starter', `moving-parts.project.${id}`, practice[id]?.project],
+    ['Builder', `moving-parts.builder.${id}`, more[id]?.builder],
+    ['Stretch', `moving-parts.stretch.${id}`, more[id]?.stretch],
+  ] as const;
+  return (
+    <div className="grid gap-3 md:grid-cols-3">
+      {levels.map(([name, key, items]) => items && (
+        <article key={key} className="rounded-xl border border-line border-t-4 border-t-accent p-4">
+          <p className="mb-1 text-[12px] text-muted">{name} project</p>
+          <Project storageKey={key} items={name === 'Starter' ? items : items.slice(0, -1)} />
+          {name !== 'Starter' && <p className="mt-3 text-[13px] text-ink"><strong>Done when:</strong> {items.at(-1)}.</p>}
+        </article>
+      ))}
+    </div>
+  );
+}
+
+const HOW: Record<(typeof TABS)[number], string> = {
+  'Use cases': 'Pick one that resembles your work and name the part of this course it depends on.',
+  Assessment: 'Answer every question before reviewing. Six of eight correct is a pass.',
+  Flashcards: 'Say the answer aloud before flipping. Choose Again if you hesitated.',
+  Lab: 'Predict what a slider will do, move it, then explain any surprise. Finish both missions, then write code until the tests pass. Try before opening the solution.',
+  Challenges: 'Treat each as a live incident. Write the likely cause, the evidence you would check and the smallest safe fix, then compare. Other fixes may also be valid.',
+  Project: 'Work in order on your own machine, in any language. Commit after each step, note what broke, and tick it only once you have seen it work.',
+  Glossary: 'Cover a definition and try to explain the term to someone new.',
+  Game: 'Match each takeaway to its lesson. Three mistakes end the run; streaks add points.',
+  'Cheat sheet': 'Download it, then add an example of your own beside each line.',
+};
 
 function Glossary({ terms }: { terms: string[][] }) {
   const [query, setQuery] = useState('');
@@ -193,11 +243,14 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
   const lessons = flattenCourse(course).map((f) => f.lesson);
   return (
     <section id="practice" className="mt-8 rounded-2xl border border-line bg-surface p-5" aria-label="Practice and reference">
-      <div className="mb-4 flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={cn(btn, tab === t && 'bg-accent-soft font-medium')}>{t}</button>
+      <h2 className="text-xl font-semibold tracking-tight text-ink">Practice studio</h2>
+      <div className="mt-3 flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
+        {TABS.map((name) => (
+          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}
+            className={cn('rounded-lg px-3 py-2 text-[13px]', tab === name ? 'bg-accent font-semibold text-white dark:text-slate-900' : 'text-ink hover:bg-surface')}>{name}</button>
         ))}
       </div>
+      <p className="my-4 rounded-r-lg border-l-4 border-accent bg-accent-soft px-4 py-3 text-[13.5px] text-ink"><strong>How to use this:</strong> {HOW[tab]}</p>
       {/* Panels stay mounted so progress survives tab switches. */}
       <ul hidden={tab !== 'Use cases'} className="space-y-2 text-[13.5px] text-ink">
         {data.uses.map((u) => <li key={u}>{u}</li>)}
@@ -205,12 +258,8 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
       <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
       <div hidden={tab !== 'Flashcards'}><Flashcards lessons={lessons} /></div>
       <div hidden={tab !== 'Lab'}><CourseLab courseId={course.id} /></div>
-      <div hidden={tab !== 'Challenges'} className="space-y-2 text-[13.5px] text-ink">
-        {practice[course.id]?.challenges.map(([problem, fix]) => (
-          <details key={problem} className="rounded-lg border border-line p-3"><summary className="cursor-pointer">{problem}. What would you do?</summary><p className="mt-2 text-muted">{fix}</p></details>
-        ))}
-      </div>
-      <div hidden={tab !== 'Project'}><Project id={course.id} items={practice[course.id]?.project ?? []} /></div>
+      <div hidden={tab !== 'Challenges'}><Challenges id={course.id} /></div>
+      <div hidden={tab !== 'Project'}><Projects id={course.id} /></div>
       <div hidden={tab !== 'Glossary'}><Glossary terms={practice[course.id]?.glossary ?? []} /></div>
       <div hidden={tab !== 'Game'}><Game lessons={lessons} /></div>
       <div hidden={tab !== 'Cheat sheet'}>
