@@ -97,6 +97,12 @@ export default function CoursePage() {
               </p>
             )}
           </div>
+          {full && (
+            <button type="button" className="rounded-lg border border-line px-3 py-2 text-[13px] font-medium text-ink hover:bg-surface-2"
+              onClick={() => document.getElementById('practice')?.scrollIntoView({ behavior: 'smooth' })}>
+              Labs, quiz &amp; game
+            </button>
+          )}
           {course.built && nextLesson && (
             <Link to={`/course/${course.id}/lesson/${nextLesson}`}>
               <Button size="md">

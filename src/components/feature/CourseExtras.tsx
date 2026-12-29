@@ -141,13 +141,13 @@ async function downloadPdf(id: string, title: string, lessons: Lesson[], uses: s
 }
 
 export function CourseExtras({ course, title }: { course: CourseFull; title: string }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Use cases');
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Lab');
   const [failed, setFailed] = useState(false);
   const data = extras[course.id];
   if (!data) return null;
   const lessons = flattenCourse(course).map((f) => f.lesson);
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-surface p-5" aria-label="Practice and reference">
+    <section id="practice" className="mt-8 rounded-2xl border border-line bg-surface p-5" aria-label="Practice and reference">
       <div className="mb-4 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)} className={cn(btn, tab === t && 'bg-accent-soft font-medium')}>{t}</button>
