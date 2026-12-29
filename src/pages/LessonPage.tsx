@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { LabPanel } from '../components/feature/LabPanel';
+import { CourseLab } from '../components/feature/CourseLab';
 import { labs } from '../data/labs';
 import { findCourse, trackOf } from '../data/catalog';
 import { flattenCourse, loadCourse } from '../data/load';
@@ -253,7 +253,7 @@ export default function LessonPage() {
       {labs[course.id] && (
         <details key={course.id} className="mt-6 rounded-2xl border border-line bg-surface p-4">
           <summary className="cursor-pointer text-[14px] font-semibold text-ink">Try the course lab</summary>
-          <div className="mt-4">{labs[course.id]!.map((l) => <LabPanel key={l.title} lab={l} />)}</div>
+          <div className="mt-4"><CourseLab courseId={course.id} /></div>
         </details>
       )}
       <nav className="mt-10 grid gap-3 sm:grid-cols-2" aria-label="Lesson navigation">

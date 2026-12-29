@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { CourseFull, Lesson } from '../../data/types';
-import { LabPanel } from './LabPanel';
-import { labs } from '../../data/labs';
+import { CourseLab } from './CourseLab';
 import { practice } from '../../data/practice';
 import { extras } from '../../data/extras';
 import { flattenCourse } from '../../data/load';
@@ -205,7 +204,7 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
       </ul>
       <div hidden={tab !== 'Assessment'}><Quiz questions={data.quiz} /></div>
       <div hidden={tab !== 'Flashcards'}><Flashcards lessons={lessons} /></div>
-      <div hidden={tab !== 'Lab'}>{labs[course.id]?.map((l) => <LabPanel key={l.title} lab={l} />)}</div>
+      <div hidden={tab !== 'Lab'}><CourseLab courseId={course.id} /></div>
       <div hidden={tab !== 'Challenges'} className="space-y-2 text-[13.5px] text-ink">
         {practice[course.id]?.challenges.map(([problem, fix]) => (
           <details key={problem} className="rounded-lg border border-line p-3"><summary className="cursor-pointer">{problem}. What would you do?</summary><p className="mt-2 text-muted">{fix}</p></details>
