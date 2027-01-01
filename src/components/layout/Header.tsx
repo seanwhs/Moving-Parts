@@ -39,6 +39,28 @@ export function Header() {
         Courses
       </NavLink>
       <NavLink
+        to="/paths"
+        className={({ isActive }) =>
+          cn(
+            'rounded-lg px-3 py-1.5 text-sm transition-colors',
+            isActive ? 'bg-accent-soft text-accent-ink' : 'text-muted hover:bg-surface-2 hover:text-ink',
+          )
+        }
+      >
+        Paths
+      </NavLink>
+      <NavLink
+        to="/glossary"
+        className={({ isActive }) =>
+          cn(
+            'rounded-lg px-3 py-1.5 text-sm transition-colors',
+            isActive ? 'bg-accent-soft text-accent-ink' : 'text-muted hover:bg-surface-2 hover:text-ink',
+          )
+        }
+      >
+        Glossary
+      </NavLink>
+      <NavLink
         to="/sources"
         className={({ isActive }) =>
           cn(

@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { ProtectedRoute } from '../auth/ProtectedRoute';
 import { useAuthInfo } from '../auth/context';
 import { builtLessonIds } from '../data/load';
+import { paths } from '../data/paths';
 import { completedCount, useProgress, visitedCount } from '../hooks/useProgress';
 import { tracks, findCourse } from '../data/catalog';
 import { Button } from '../components/ui/primitives';
@@ -134,6 +135,48 @@ function AccountInner() {
               );
             })}
         </ul>
+      </section>
+
+      <section className="mt-8" aria-labelledby="per-path">
+        <h2 id="per-path" className="text-[15px] font-semibold text-ink">
+          Progress by path
+        </h2>
+        <ul className="mt-3 space-y-2">
+          {paths.map((p) => {
+            const ids = p.steps.map((s) => s.lessonId);
+            const done = completedCount(progress, ids);
+            return (
+              <li
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3"
+              >
+                <Link to={`/paths/${p.id}`} className="text-[13.5px] font-medium text-ink hover:text-accent-ink">
+                  {p.title}
+                </Link>
+                <span className="font-mono text-[11.5px] text-muted">
+                  {done} / {ids.length} steps
+                  {done === ids.length ? ' · finished' : ''}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={done === 0}
+                  onClick={() => {
+                    if (window.confirm(`Reset path progress for “${p.title}”? This also resets the underlying lessons.`)) {
+                      resetLessons(ids);
+                      toast.success(`Reset “${p.title}”`);
+                    }
+                  }}
+                >
+                  Reset
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 text-[11.5px] text-muted/70">
+          Paths share the lesson store — resetting a path resets the lessons it includes.
+        </p>
       </section>
 
       <p className="mt-8 flex items-center gap-2 text-[12px] text-muted">

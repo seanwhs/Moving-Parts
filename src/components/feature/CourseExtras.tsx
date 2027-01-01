@@ -188,7 +188,7 @@ function Projects({ id }: { id: string }) {
 
 const HOW: Record<(typeof TABS)[number], string> = {
   'Use cases': 'Pick one that resembles your work and name the part of this course it depends on.',
-  'What’s current': 'Researched updates as of 29 December 2026. Open the source, then test the claim on your own setup.',
+  'What’s current': 'Researched updates (most recent: 1 January 2027). Open the source, then test the claim on your own setup.',
   Assessment: 'Answer every question before reviewing. Six of eight correct is a pass.',
   Flashcards: 'Say the answer aloud before flipping. Choose Again if you hesitated.',
   Lab: 'Predict what a slider will do, move it, then explain any surprise. Finish both missions, then write code until the tests pass. Try before opening the solution.',
@@ -255,7 +255,21 @@ export function CourseExtras({ course, title }: { course: CourseFull; title: str
       <p className="my-4 rounded-r-lg border-l-4 border-accent bg-accent-soft px-4 py-3 text-[13.5px] text-ink"><strong>How to use this:</strong> {HOW[tab]}</p>
       {/* Panels stay mounted so progress survives tab switches. */}
       <ul hidden={tab !== 'Use cases'} className="space-y-2 text-[13.5px] text-ink">
-        {data.uses.map((u) => <li key={u}>{u}</li>)}
+        {data.uses.map((u) => {
+          const split = u.indexOf(': ');
+          return (
+            <li key={u} className="rounded-xl border border-line bg-surface-2/40 px-3.5 py-2.5">
+              {split > 0 ? (
+                <>
+                  <strong className="font-semibold">{u.slice(0, split)}</strong>
+                  <span className="text-muted"> — {u.slice(split + 2)}</span>
+                </>
+              ) : (
+                u
+              )}
+            </li>
+          );
+        })}
       </ul>
       <div hidden={tab !== 'What’s current'} className="space-y-3 text-[13.5px] text-ink">
         {current[course.id]?.map(([head, note, source, url]) => (

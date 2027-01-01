@@ -181,6 +181,83 @@ export const tracks: TrackMeta[] = [
           },
         ],
       },
+      {
+        id: 'structured-output',
+        title: 'Structured Output: Models That Return Data',
+        track: 'ai',
+        blurb:
+          'Ask for prose and you get prose; ask with a schema and you get data your code can trust — parsing, validation, streaming and repair.',
+        audience: 'Your feature needs JSON, not paragraphs — and "just parse it" fails on every fifth response.',
+        motif: 'docs',
+        built: true,
+        sources: [
+          { title: 'OpenAI: Structured Outputs', url: 'https://platform.openai.com/docs/guides/structured-outputs' },
+          { title: 'JSON Schema: Getting started', url: 'https://json-schema.org/learn/getting-started-step-by-step' },
+          { title: 'Zod: Schema validation for TypeScript', url: 'https://zod.dev' },
+        ],
+        chapters: [
+          {
+            id: 'ch-so-basics',
+            title: 'From Prose to Data',
+            blurb: 'Why free text breaks pipelines and what a schema really buys you.',
+            lessons: [
+              { id: 'l-so-1', title: 'Why prose breaks pipelines', minutes: 6 },
+              { id: 'l-so-2', title: 'A schema is a contract', minutes: 7 },
+              { id: 'l-so-3', title: 'Parse, validate, repair', minutes: 7 },
+            ],
+          },
+          {
+            id: 'ch-so-prod',
+            title: 'In Production',
+            blurb: 'Streaming, failure handling, and when to reach for tool calls instead.',
+            lessons: [
+              { id: 'l-so-4', title: 'Streaming partial JSON', minutes: 6 },
+              { id: 'l-so-5', title: 'Failures, retries, fallbacks', minutes: 6 },
+              { id: 'l-so-6', title: 'Structured output vs tool calls', minutes: 6 },
+              { id: 'l-so-7', title: 'The typed pipeline', minutes: 6 },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'evals-guardrails',
+        title: 'Evals & Guardrails: Ship Model Features with Confidence',
+        track: 'ai',
+        blurb:
+          'A feature you cannot measure is a feature you cannot ship — eval sets, assertions, judges, injection defense and monitoring.',
+        audience: 'Your demo works; you need to know it still works after every prompt tweak.',
+        motif: 'branch',
+        built: true,
+        sources: [
+          { title: 'OWASP Top 10 for LLM applications (2026)', url: 'https://genai.owasp.org/2026/08/03/owasp-genai-llm-top-10-2026' },
+          { title: 'OWASP Top 10 for Agentic Applications (2026)', url: 'https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/' },
+          { title: 'Anthropic docs: Define success cases', url: 'https://docs.claude.com/en/docs/test-and-evaluate/define-success' },
+        ],
+        chapters: [
+          {
+            id: 'ch-ev-measure',
+            title: 'Measure First',
+            blurb: 'The smallest eval set that catches real regressions.',
+            lessons: [
+              { id: 'l-ev-1', title: 'Build a tiny eval set', minutes: 6 },
+              { id: 'l-ev-2', title: 'Assertions that do not lie', minutes: 6 },
+              { id: 'l-ev-3', title: 'LLM-as-judge, with care', minutes: 7 },
+              { id: 'l-ev-4', title: 'Regression-test every prompt', minutes: 6 },
+            ],
+          },
+          {
+            id: 'ch-ev-guard',
+            title: 'Guardrails',
+            blurb: 'The checks that run before, during and after the call.',
+            lessons: [
+              { id: 'l-gr-1', title: 'Prompt injection and exfiltration', minutes: 7 },
+              { id: 'l-gr-2', title: 'Output guardrails', minutes: 6 },
+              { id: 'l-gr-3', title: 'Budgets and circuit breakers', minutes: 6 },
+              { id: 'l-gr-4', title: 'Monitor what you tested', minutes: 6 },
+            ],
+          },
+        ],
+      },
     ],
   },
   {
@@ -534,6 +611,84 @@ export const tracks: TrackMeta[] = [
             lessons: [
               { id: 's-cn-5', title: 'Schedulers', minutes: 6 },
               { id: 's-cn-6', title: 'The pod lifecycle', minutes: 6 },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'transactions',
+        title: 'Transactions & Isolation',
+        track: 'systems',
+        blurb:
+          'The ACID contract, locks, the isolation ladder and MVCC — why two correct programs can still interleave into a broken outcome.',
+        audience: 'Two requests both "succeeded" and your data is wrong; you need to know who let that happen.',
+        motif: 'copies',
+        built: true,
+        sources: [
+          { title: 'PostgreSQL: Transaction Isolation', url: 'https://www.postgresql.org/docs/current/transaction-iso.html' },
+          { title: 'PostgreSQL: Concurrency Control (MVCC)', url: 'https://www.postgresql.org/docs/current/mvcc.html' },
+          { title: 'PostgreSQL: Explicit Locking', url: 'https://www.postgresql.org/docs/current/explicit-locking.html' },
+        ],
+        chapters: [
+          {
+            id: 'ch-tx-basics',
+            title: 'One Writer at a Time',
+            blurb: 'What "all or nothing" really promises — and the anomalies between the levels.',
+            lessons: [
+              { id: 'l-tx-1', title: 'The ACID contract', minutes: 6 },
+              { id: 'l-tx-2', title: 'Locks and deadlocks', minutes: 7 },
+              { id: 'l-tx-3', title: 'The isolation ladder', minutes: 7 },
+              { id: 'l-tx-4', title: 'Anomalies you can reproduce', minutes: 7 },
+            ],
+          },
+          {
+            id: 'ch-tx-mvcc',
+            title: 'Snapshots & MVCC',
+            blurb: 'Readers that never block writers, and the sneaky failure they permit.',
+            lessons: [
+              { id: 'l-tx-5', title: "Readers don't block writers", minutes: 7 },
+              { id: 'l-tx-6', title: 'Version chains and vacuum', minutes: 6 },
+              { id: 'l-tx-7', title: 'Write skew, the sneaky anomaly', minutes: 7 },
+              { id: 'l-tx-8', title: 'Serialization failures are friends', minutes: 5 },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'rate-limiting',
+        title: 'Rate Limiting & Fair Sharing',
+        track: 'systems',
+        blurb:
+          'Token buckets, sliding windows, distributed limiters and retry storms — the machinery that keeps one loud client from owning your service.',
+        audience: 'Your API is fine for everyone until one tenant decides to be the everyone.',
+        motif: 'scale',
+        built: true,
+        sources: [
+          { title: 'NGINX: ngx_http_limit_req_module', url: 'https://nginx.org/en/docs/http/ngx_http_limit_req_module.html' },
+          { title: 'Stripe: Rate limits', url: 'https://docs.stripe.com/rate-limits' },
+          { title: 'MDN: 429 Too Many Requests', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429' },
+        ],
+        chapters: [
+          {
+            id: 'ch-rl-basics',
+            title: 'The Bucket',
+            blurb: 'Naive counters fail on bursts; buckets and windows are the fix.',
+            lessons: [
+              { id: 'l-rl-1', title: 'Bursts break naive counters', minutes: 6 },
+              { id: 'l-rl-2', title: 'The token bucket', minutes: 7 },
+              { id: 'l-rl-3', title: 'Sliding windows', minutes: 6 },
+              { id: 'l-rl-4', title: 'Per-key fairness', minutes: 6 },
+            ],
+          },
+          {
+            id: 'ch-rl-scale',
+            title: 'At Scale',
+            blurb: 'Limits behind many servers, retry storms, and the response itself.',
+            lessons: [
+              { id: 'l-rl-5', title: 'Distributed limiters', minutes: 7 },
+              { id: 'l-rl-6', title: 'Retry storms and jittered backoff', minutes: 7 },
+              { id: 'l-rl-7', title: 'Concurrency limits and circuit breakers', minutes: 7 },
+              { id: 'l-rl-8', title: 'Quotas, tiers and honest 429s', minutes: 5 },
             ],
           },
         ],

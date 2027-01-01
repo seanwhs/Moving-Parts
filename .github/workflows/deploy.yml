@@ -36,6 +36,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Validate lesson content
+        run: node scripts/validate-content.mjs
+
       - name: Configure Pages (also resolves the repo base path)
         id: pages
         uses: actions/configure-pages@v5

@@ -199,7 +199,7 @@ const parallelLesson: Lesson = {
         ),
         { pt1: 'success', pt2: 'success', pt3: 'success', pag: 'success' },
       ),
-      codeRef: { file: 'parallel.ts', highlightLines: [18, 19, 20, 21, 22, 23, 24, 25, 26] },
+      codeRef: { file: 'parallel.ts', highlightLines: [16, 17, 18, 19, 20, 21, 22, 23, 24] },
     },
     {
       id: 'lp-5',
@@ -280,7 +280,7 @@ const hOrch = node('rect', 'orch', 140, 190, 'orchestrator', { sublabel: 'triage
 const hSpec = node('rect', 'spec', 420, 190, 'refunds agent', { sublabel: 'specialist loop' });
 const hMo1 = node('cloud', 'model1', 145, 55, 'LLM', { sublabel: 'orchestrator’s', w: 120 });
 const hMo2 = node('cloud', 'model2', 420, 55, 'LLM', { sublabel: 'specialist’s', w: 120 });
-const hRef = node('db', 'refdb', 620, 195, 'refunds DB', { sublabel: 'specialist tool' });
+const hRef = node('db', 'refdb', 600, 195, 'refunds DB', { sublabel: 'specialist tool' });
 const heU = edge('e-u', 'user', 'orch', { label: 'complaint' });
 const heOM = edge('e-om', 'orch', 'model1', { label: 'messages', curve: -0.2 });
 const heMO = edge('e-mo', 'model1', 'orch', { label: 'handoff', curve: -0.2 });
@@ -388,7 +388,7 @@ const handoffLesson: Lesson = {
         ),
         { hSpec: 'active', hMo2: 'active', 'e-sr': 'active', hRef: 'accent' },
       ),
-      codeRef: { file: 'handoff.ts', highlightLines: [15, 16, 17] },
+      codeRef: { file: 'handoff.ts', highlightLines: [15, 16] },
     },
     {
       id: 'lh-5',
@@ -418,7 +418,7 @@ const handoffLesson: Lesson = {
         ),
         { hSpec: 'success', hOrch: 'success', hu: 'success', 'e-hs': 'accent' },
       ),
-      codeRef: { file: 'handoff.ts', highlightLines: [18] },
+      codeRef: { file: 'handoff.ts', highlightLines: [14, 16] },
     },
     {
       id: 'lh-6',
@@ -485,7 +485,7 @@ const handoffLesson: Lesson = {
         ),
         { hOrch: 'error', hSpec: 'error', 'e-hs': 'error' },
       ),
-      codeRef: { file: 'handoff.ts', highlightLines: [18] },
+      codeRef: { file: 'handoff.ts', highlightLines: [12, 16] },
     },
   ],
 };
@@ -562,7 +562,7 @@ const planLesson: Lesson = {
         ),
         { dtodo: 'accent', 'e-at': 'active', dag: 'active' },
       ),
-      codeRef: { file: 'plan.ts', highlightLines: [17, 18, 19, 20, 21, 22] },
+      codeRef: { file: 'plan.ts', highlightLines: [14, 15, 16, 17] },
     },
     {
       id: 'ldp-4',
@@ -586,7 +586,7 @@ const planLesson: Lesson = {
         ),
         { dtodo: 'accent', 'e-tm': 'accent' },
       ),
-      codeRef: { file: 'plan.ts', highlightLines: [17, 18, 19] },
+      codeRef: { file: 'plan.ts', highlightLines: [16, 17] },
     },
     {
       id: 'ldp-5',
@@ -614,7 +614,7 @@ const planLesson: Lesson = {
         ),
         { dtodo: 'success', dag: 'accent' },
       ),
-      codeRef: { file: 'plan.ts', highlightLines: [17, 18, 19, 20] },
+      codeRef: { file: 'plan.ts', highlightLines: [14, 15] },
     },
     {
       id: 'ldp-6',

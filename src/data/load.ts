@@ -4,12 +4,24 @@
  */
 import type { Chapter, CourseFull, CourseMeta, Lesson } from './types';
 
-import { compactLoaders } from './courses/compact';
 
 const registry: Record<string, () => Promise<{ course: CourseFull }>> = {
-  ...compactLoaders,
   'agent-loop': () => import('./courses/agent-loop'),
   'db-row': () => import('./courses/db-row'),
+  'llm-internals': () => import('./courses/llm-internals'),
+  'structured-output': () => import('./courses/structured-output'),
+  transactions: () => import('./courses/transactions'),
+  'evals-guardrails': () => import('./courses/evals-guardrails'),
+  'rate-limiting': () => import('./courses/rate-limiting'),
+  caching: () => import('./courses/caching'),
+  queues: () => import('./courses/queues'),
+  'rag-grounding': () => import('./courses/rag-grounding'),
+  'load-balancer': () => import('./courses/load-balancer'),
+  'http-request': () => import('./courses/http-request'),
+  dns: () => import('./courses/dns'),
+  'git-internals': () => import('./courses/git-internals'),
+  replication: () => import('./courses/replication'),
+  containers: () => import('./courses/containers'),
 };
 
 export async function loadCourse(id: string): Promise<CourseFull | null> {

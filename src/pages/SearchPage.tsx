@@ -7,12 +7,14 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BookOpen, Loader2, Search } from 'lucide-react';
 import { tracks } from '../data/catalog';
+import { paths } from '../data/paths';
+import { practice } from '../data/practice';
 import { loadCourse } from '../data/load';
 import type { DiagramStep } from '../data/types';
 import { EmptyState } from '../components/feature/EmptyState';
 import { cn } from '../lib/utils';
 
-type DocKind = 'course' | 'lesson' | 'step';
+type DocKind = 'course' | 'lesson' | 'step' | 'path' | 'term';
 
 interface Doc {
   kind: DocKind;
@@ -43,7 +45,19 @@ function catalogDocs(): Doc[] {
           });
         }
       }
+      for (const [term, meaning] of practice[c.id]?.glossary ?? []) {
+        out.push({
+          kind: 'term',
+          courseId: c.id,
+          courseTitle: c.title,
+          title: term,
+          text: `${meaning} (${c.title} glossary)`,
+        });
+      }
     }
+  }
+  for (const p of paths) {
+    out.push({ kind: 'path', courseId: p.id, courseTitle: 'Learning path', title: p.title, text: `${p.blurb} ${p.audience}` });
   }
   return out;
 }
@@ -132,7 +146,11 @@ export default function SearchPage() {
   const urlFor = (d: Doc) =>
     d.kind === 'course'
       ? `/course/${d.courseId}`
-      : `/course/${d.courseId}/lesson/${d.lessonId}${d.stepIndex !== undefined ? `?step=${d.stepIndex}` : ''}`;
+      : d.kind === 'path'
+        ? `/paths/${d.courseId}`
+        : d.kind === 'term'
+          ? `/glossary`
+          : `/course/${d.courseId}/lesson/${d.lessonId}${d.stepIndex !== undefined ? `?step=${d.stepIndex}` : ''}`;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 pb-20">
@@ -185,9 +203,11 @@ export default function SearchPage() {
                         'rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide',
                         d.kind === 'course'
                           ? 'bg-accent-soft text-accent-ink'
-                          : d.kind === 'lesson'
-                            ? 'bg-surface-2 text-muted'
-                            : 'bg-surface-2 text-muted/80',
+                          : d.kind === 'path'
+                            ? 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+                            : d.kind === 'lesson'
+                              ? 'bg-surface-2 text-muted'
+                              : 'bg-surface-2 text-muted/80',
                       )}
                     >
                       {d.kind}

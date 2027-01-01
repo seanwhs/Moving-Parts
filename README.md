@@ -7,6 +7,11 @@ tools, a database finding one row — paired with the code that makes it happen.
 - **Zero backend.** React 19 + TypeScript + Vite, deployed to GitHub Pages.
 - **No account required.** Progress (step position, lesson completion) lives in
   `localStorage`; any diagram moment is shareable via a `?step=` URL param.
+- **14 courses · 134 lessons · 1,393 diagram steps · ~13 hours.** Every course ships animated
+  lessons plus a practice studio (labs, exercises, quizzes, flashcards,
+  challenges, projects, cheat-sheet PDF) and per-course use cases.
+- **Learning paths & glossary.** Role-shaped journeys across courses and a
+  site-wide searchable glossary come built in.
 - **Optional Clerk auth.** The site builds and runs 100% public by default; add
   a publishable key and a scoped `/account` area unlocks (see *Authentication*).
 
@@ -19,6 +24,7 @@ npm install
 npm run dev        # local dev server
 npm run typecheck  # tsc --noEmit (strict)
 npm run lint       # eslint (flat config)
+npm run validate   # content QA across every course (scenes, refs, beats, sources)
 npm run build      # production build → dist/ (+ baked 404.html SPA fallback)
 npm run preview    # serve dist/ locally
 ```
@@ -47,7 +53,13 @@ Every lesson follows the same **five-beat arc**, rendered as a tag on each step:
 Lessons are data, not code: a typed `DiagramStep[]` where each step declares a
 `SceneSpec` (nodes, edges, tokens, notes with per-step states/positions). One
 renderer (`SceneRenderer`) draws every diagram on the site; CSS transitions
-animate movement and `prefers-reduced-motion` turns them off. The diagram is
+animate movement and `prefers-reduced-motion` turns them off.
+
+Every authored lesson passes `npm run validate` — a mechanical QA gate
+(`scripts/validate-content.mjs`) that checks catalog drift, unique element
+ids, edge/token references, canvas geometry, `codeRef` line ranges, five-beat
+coverage, telemetry and source links across all courses. It runs in CI before
+every deploy. The diagram is
 fully keyboard-operable (←/→ step, Space play/pause, R reset, Home/End jump),
 and each step is announced through an `aria-live` region.
 
@@ -59,23 +71,80 @@ DiagramStep[]` with `SceneSpec`, `CodeSample` (highlight-synced to steps via
 
 ## Courses
 
-**Fully built (animated):**
+**14 fully built courses — every lesson animated:** every course ships bespoke
+step-through diagrams, code samples, telemetry, labs, exercises, quizzes and
+projects. Nothing on the site is a stub.
 
-- **How Agents Call Their Tools** — 5 chapters, 17 lessons (~1.8 h). The agent
-  loop from the first token to multi-agent handoffs, doom loops, and prompt
-  caching.
-- **How a Database Finds One Row** — 4 chapters, 6 lessons (~40 min). Query →
-  plan → sequential scan → B-tree descent → composite/covering indexes.
+**AI & Agents track**
 
-**Scaffolded outlines (stubs, UI shows “under construction”):** Inside the
-Model: Tokens & Attention · RAG: Grounding Models in Your Data · Load Balancing
-a Million Users · Click to Pixel: One HTTP Request · DNS: The Internet's
-Directory · Git Under the Hood · Caching: From CPU to CDN · Queues &
-Backpressure · Replication & Consistency · From Code to Container.
+- **How Agents Call Their Tools** — the agent loop end to end: tokens, the
+  while-loop, tool schemas, stop_reason, compaction, parallel calls, handoffs,
+  doom loops, cost.
+- **Inside the Model: Tokens & Attention** — BPE tokenization, embeddings and
+  cosine similarity, attention as weighted mixing, temperature/top-p sampling.
+- **RAG: Grounding Models in Your Data** — chunking, embedding, filtered
+  retrieval, reranking, verifiable citations, hit-rate evaluation, drift.
+- **Structured Output: Models That Return Data** — schemas as contracts,
+  parse-validate-repair, streaming partial JSON, retries, tool calls vs
+  structured output, typed pipelines.
+- **Evals & Guardrails: Ship Model Features with Confidence** — eval sets,
+  honest assertions, LLM-as-judge, regression testing, prompt injection,
+  output guardrails, budgets and circuit breakers, monitoring.
 
-To finish a stub: author lesson data in `src/data/courses/<id>/` (see
-`agent-loop/` for the pattern), register it in the `registry` in
-`src/data/load.ts`, and flip `built: true` in `src/data/catalog.ts`.
+**Software & Systems track**
+
+- **How a Database Finds One Row** — SQL to plan, sequential scans, the
+  B-tree descent, composite & covering indexes.
+- **Transactions & Isolation** — ACID, locks and deadlocks, the isolation
+  ladder, reproducible anomalies, MVCC snapshots, version chains, write skew.
+- **Click to Pixel: One HTTP Request** — URL anatomy, browser caches, the TCP
+  and TLS handshakes, HTTP/2 streams, reverse proxies, the rendering path.
+- **DNS: The Internet's Directory** — the resolver chain, root/TLD/authoritative
+  delegation, TTL trade-offs, negative caching, DNSSEC and hijacking.
+- **Load Balancing a Million Users** — the traffic cliff, round robin,
+  least-connections, IP hash, health checks, failover, sticky sessions.
+- **Rate Limiting & Fair Sharing** — token buckets, sliding windows, per-key
+  fairness, distributed limiters, retry storms, circuit breakers, honest 429s.
+- **Caching: From CPU to CDN** — the cache axiom, hit rates, layer cake from
+  L1 to edge, invalidation, TTLs vs events.
+- **Queues & Backpressure** — buffers vs overload, bounded queues, delivery
+  guarantees, idempotency, dead-letter queues.
+- **Replication & Consistency** — sync vs async, read-your-writes, lag
+  monitoring, quorums, leader election and fencing.
+- **Git Under the Hood** — blobs, trees, commits, the DAG, branches as
+  pointers, merge vs rebase, push/fetch, the reflog.
+- **From Code to Container** — namespaces, cgroups, image layers, build
+  caching, schedulers, the pod lifecycle.
+
+To add a course: author lesson data in `src/data/courses/<id>/` (see any built
+course for the pattern), register it in the `registry` in `src/data/load.ts`,
+and add its catalog entry in `src/data/catalog.ts`. Then run
+`npm run validate` — it checks catalog drift, scene references, geometry,
+codeRefs, beats and sources across every lesson.
+
+## Learning paths
+
+`/paths` chains lessons across courses into role-shaped journeys — *New on the
+backend team*, *Ship an AI feature*, *On-call survival kit*, *Systems
+fundamentals, interview-ready*, *Make it faster*, *Build your first agent* —
+each step annotated with why it earns its place. Path progress reads the same
+localStorage store as lessons. The data lives in `src/data/paths.ts`.
+
+## The practice studio
+
+Each course page carries a tabbed **Practice studio**: interactive slider
+labs with missions, in-browser coding exercises with real test runners,
+an 8+ question assessment, lesson flashcards, incident-style challenges,
+three project tiers (starter/builder/stretch), a searchable course glossary,
+a takeaway-matching game, and a downloadable PDF cheat sheet. Data lives in
+per-course `extras.ts` modules merged into the shared registries
+(`extras.ts`, `practice.ts`, `labs.ts`, `exercises.ts`, `more.ts`,
+`current.ts`).
+
+## Glossary
+
+`/glossary` aggregates every course's glossary into one searchable index
+(230+ terms) with links back to the course that teaches each term.
 
 ## “Checked against the sources”
 
@@ -155,20 +224,29 @@ tiny accessible primitive set (`Button`, `IconButton`, `ProgressBar`, `Chip`,
 
 ## Content Enrichment Summary
 
-- **Attached content:** none was provided with the request — the curriculum,
-  lesson narratives, diagrams, and code samples are all authored for this
-  project, researched against the primary documentation in
-  `src/data/sources.ts` (a vendor-neutral LLM API page in `public/docs/`; PostgreSQL docs —
-  B-trees, planner, indexes; NGINX; MDN; Pro Git; MCP; OpenAI docs).
-- **Researched/expanded:** all technical claims (stop_reason semantics,
-  tool_use/tool_result flow, 200k-context behavior, cache_control mechanics,
-  B-tree page structure and descent cost) trace to those sources with access
-  dates. Everything else — beat arcs, step scenes, telemetry values, the
-  Moving Parts identity — is original and deliberately not copied from the
-  reference site (layout mood and interaction patterns only).
-- **AI-authored:** the lesson text, diagrams, and code are AI-authored; the
-  canonical `agent.ts` sample mirrors the documented agentic-loop pattern
-  without reproducing documentation prose.
+- **Expansion history:** the site launched with 2 built courses; every other
+  course was later authored to the same bar. The catalog is now 14 courses,
+  all fully animated — no stubs, no scaffold outlines.
+- **Attached content:** none was provided — the curriculum, lesson narratives,
+  diagrams, code samples and practice data are authored for this project and
+  researched against the primary documentation in `src/data/sources.ts`
+  (arXiv papers, PostgreSQL docs, NGINX, MDN, RFCs, Pro Git, OWASP, Docker,
+  Kubernetes, vendor LLM docs; access dates recorded per entry).
+- **Mechanical QA:** every lesson passes `npm run validate`
+  (catalog drift, scene reference integrity, geometry, codeRef ranges,
+  five-beat coverage, telemetry, sources). Several latent bugs this validator
+  caught in the earlier courses (dangling edge refs, out-of-range codeRef
+  lines, duplicate element ids, out-of-canvas nodes) were fixed in the same
+  pass.
+- **AI-authored:** lesson text, diagrams and code are AI-authored; code
+  samples were executed (or hand-traced where they are illustrative) during
+  authoring. Vendor-neutral LLM API references live in `public/docs/`.
+- **New in this expansion:** 4 new courses (Structured Output, Evals &
+  Guardrails, Transactions & Isolation, Rate Limiting & Fair Sharing), 12
+  courses rewritten from outline-stubs into bespoke animated lessons, learning
+  paths, a site-wide glossary, and a much larger practice studio (more use
+  cases, quiz questions, incident challenges, labs with missions, exercises,
+  and researched "What's current" notes for every course).
 
 ## Project structure
 
@@ -186,11 +264,11 @@ tiny accessible primitive set (`Button`, `IconButton`, `ProgressBar`, `Chip`,
 │   │   ├── diagram/          # SceneRenderer, DiagramPlayer, StepList, TelemetryStrip,
 │   │   │                     # BeatBadge, CodePanel, PrismBlock (lazy), beatMeta
 │   │   └── feature/          # CourseCatalog/TrackSection, MiniMotif, BeatsExplainer, EmptyState
-│   ├── data/                 # types, scene-kit, catalog, sources, load (lazy registry), teaser
-│   │   └── courses/          # agent-loop/ (5 chapters), db-row.ts
+│   ├── data/                 # types, scene-kit, catalog, sources, load (lazy registry), paths, teaser
+│   │   └── courses/          # one folder per course (chapters + index + extras), flagship files
 │   ├── hooks/                # useStepPlayer, useProgress (localStorage store), useTheme, useMediaQuery
 │   ├── lib/                  # site.ts (rename here), utils, env (zod)
-│   ├── pages/                # Home, Courses, Course, Lesson, Search, Sources, Account, SignIn, NotFound
+│   ├── pages/                # Home, Courses, Course, Lesson, Paths, Glossary, Search, Sources, Account, SignIn, NotFound
 │   ├── App.tsx               # routes (route-level code splitting)
 │   └── main.tsx
 ├── .github/workflows/deploy.yml
@@ -201,11 +279,12 @@ tiny accessible primitive set (`Button`, `IconButton`, `ProgressBar`, `Chip`,
 
 ## Bundle discipline
 
-Production build (verified): the **initial payload is ~147 KB gzipped**
-(138 KB JS + 8 KB CSS). Everything else loads on demand: each course's lesson
-data is its own chunk (agent-loop 22.6 KB, db-row 8.8 KB gzipped), syntax
-highlighting is a lazy 26.7 KB chunk, and all auth chunks (~0.3–35 KB) never
-load unless a Clerk key exists at build time.
+Production build (verified): the **initial payload is ~145 KB gzipped**.
+Everything else loads on demand: each course's lesson data is its own lazy
+chunk (the two flagship courses alone are ~90 KB of lesson data gzipped),
+syntax highlighting is a lazy chunk, and all auth chunks never load unless a
+Clerk key exists at build time. The catalog (14 courses, 134 lessons of
+metadata) ships in the initial bundle; lesson data loads per course.
 
 ## License
 

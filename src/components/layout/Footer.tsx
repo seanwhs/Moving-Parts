@@ -17,6 +17,8 @@ export function Footer() {
           <h3 className="text-[13px] font-semibold text-ink">Explore</h3>
           <ul className="mt-2.5 space-y-1.5 text-[13px] text-muted">
             <li><Link className="hover:text-ink" to="/courses">All courses</Link></li>
+            <li><Link className="hover:text-ink" to="/paths">Learning paths</Link></li>
+            <li><Link className="hover:text-ink" to="/glossary">Glossary</Link></li>
             <li><Link className="hover:text-ink" to="/sources">Checked against the sources</Link></li>
             <li><Link className="hover:text-ink" to="/search">Search</Link></li>
             <li><Link className="hover:text-ink" to="/account">Your progress</Link></li>

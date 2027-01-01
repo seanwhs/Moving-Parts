@@ -15,6 +15,8 @@ const CoursePage = lazy(() => import('./pages/CoursePage'));
 const LessonPage = lazy(() => import('./pages/LessonPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const SourcesPage = lazy(() => import('./pages/SourcesPage'));
+const PathsPage = lazy(() => import('./pages/PathsPage'));
+const GlossaryPage = lazy(() => import('./pages/GlossaryPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const SignInPage = lazy(() => import('./pages/SignInPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -49,6 +51,9 @@ export default function App() {
                 <Route path="/courses" element={<CoursesPage />} />
                 <Route path="/course/:courseId" element={<CoursePage />} />
                 <Route path="/course/:courseId/lesson/:lessonId" element={<LessonPage />} />
+                <Route path="/paths" element={<PathsPage />} />
+                <Route path="/paths/:pathId" element={<PathsPage />} />
+                <Route path="/glossary" element={<GlossaryPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/sources" element={<SourcesPage />} />
                 <Route path="/account" element={<AccountPage />} />

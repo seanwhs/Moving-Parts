@@ -9,7 +9,7 @@ export const SITE = {
   storageKey: 'moving-parts.progress.v1',
   themeKey: 'moving-parts.theme',
   // Content was researched and checked against primary documentation on this date.
-  sourcesCheckedOn: '2026-12-29',
+  sourcesCheckedOn: '2027-01-01',
 } as const;
 
 /** Join a path with the configured Vite base (e.g. "/moving-parts/"). */

@@ -1,10 +1,12 @@
 import { Link } from 'react-router';
 import { ArrowRight, BookOpenCheck, Clock } from 'lucide-react';
 import { tracks, findCourse, courseTotals } from '../data/catalog';
+import { paths } from '../data/paths';
 import { sourceRegistry } from '../data/sources';
 import { Hero } from '../components/feature/Hero';
 import { TrackSection } from '../components/feature/CourseCatalog';
 import { BeatsExplainer } from '../components/feature/BeatsExplainer';
+import { MiniMotif } from '../components/feature/MiniMotif';
 import { useProgress } from '../hooks/useProgress';
 import { formatHours } from '../lib/utils';
 
@@ -43,6 +45,42 @@ export default function HomePage() {
       {tracks.map((t) => (
         <TrackSection key={t.id} track={t} />
       ))}
+
+      {/* ── learning paths ──────────────────────────────────────────────── */}
+      <section className="mt-16" aria-labelledby="paths">
+        <div className="flex items-baseline justify-between">
+          <h2 id="paths" className="text-2xl font-semibold tracking-tight text-ink">
+            Not sure where to start? Take a path.
+          </h2>
+          <Link to="/paths" className="text-[13px] text-accent hover:underline">
+            all paths →
+          </Link>
+        </div>
+        <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+          Role-shaped journeys that chain lessons across courses — for joining a backend team, shipping
+          an AI feature, or surviving the pager.
+        </p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {paths.slice(0, 3).map((p) => (
+            <Link
+              key={p.id}
+              to={`/paths/${p.id}`}
+              className="group rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-accent/40"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <MiniMotif motif={p.motif} size={18} />
+                </span>
+                <h3 className="text-[14.5px] font-semibold text-ink group-hover:text-accent-ink">{p.title}</h3>
+              </div>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{p.audience}</p>
+              <p className="mt-2 font-mono text-[11px] text-muted/80">
+                {p.steps.length} lessons · 6 paths total
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* ── how lessons work ─────────────────────────────────────────────── */}
       <section className="mt-16" aria-labelledby="how">

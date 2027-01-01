@@ -13,6 +13,7 @@
     "build": "vite build && node scripts/write-404.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
+    "validate": "node scripts/validate-content.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

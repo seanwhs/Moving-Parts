@@ -75,7 +75,7 @@ const fu = node('user', 'user', 30, 185, 'You');
 const fag = node('rect', 'agent', 145, 195, 'agent.ts');
 const fmo = node('cloud', 'model', 380, 60, 'LLM', { sublabel: '200k window' });
 const ftl = node('rect', 'tool', 590, 205, 'tools');
-const fwin = node('list', 'window', 620, 55, 'context', { sublabel: 'fill level', h: 100 });
+const fwin = node('list', 'window', 595, 55, 'context', { sublabel: 'fill level', h: 100 });
 const feUA = edge('e-ua', 'user', 'agent', { label: 'task' });
 const feAM = edge('e-am', 'agent', 'model', { label: 'messages', curve: -0.16 });
 const feMA = edge('e-ma', 'model', 'agent', { label: 'response', curve: -0.16 });
@@ -572,7 +572,7 @@ const ragLesson: Lesson = {
         ),
         { rdb: 'success', 'e-da': 'active', rag: 'active' },
       ),
-      codeRef: { file: 'retrieve.ts', highlightLines: [17, 18, 19, 20] },
+      codeRef: { file: 'retrieve.ts', highlightLines: [13, 14, 15] },
     },
     {
       id: 'lr-5',
@@ -598,7 +598,7 @@ const ragLesson: Lesson = {
         ),
         { rctx: 'accent', 'e-ac': 'active' },
       ),
-      codeRef: { file: 'retrieve.ts', highlightLines: [20, 21] },
+      codeRef: { file: 'retrieve.ts', highlightLines: [14, 15] },
     },
     {
       id: 'lr-6',
@@ -659,7 +659,7 @@ const ragLesson: Lesson = {
         ),
         { rdb: 'error', 'e-ad': 'error', rctx: 'error' },
       ),
-      codeRef: { file: 'retrieve.ts', highlightLines: [3, 18, 19] },
+      codeRef: { file: 'retrieve.ts', highlightLines: [4, 14] },
     },
   ],
 };

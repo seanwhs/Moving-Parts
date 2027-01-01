@@ -2,6 +2,14 @@
 export type Mission = [string, (v: number[], r: number[]) => boolean];
 
 export const missions: Record<string, Mission[]> = {
+  'Cache economics': [
+    ['With 20+ turns, save 70% or more', (v, r) => v[0]! >= 20 && r[2]! >= 70],
+    ['Make the savings vanish', (v, r) => v[2]! === 0 && r[2]! < 10],
+  ],
+  'Index vs scan crossover': [
+    ['Make the seq scan cheaper than the index', (_, r) => r[2]! === 0],
+    ['At 1M rows, keep the index 100x cheaper', (v, r) => v[0]! === 1 && r[0]! >= 100 * r[1]!],
+  ],
   'Temperature and top-p': [['Make “mat” at least 90% likely', (_, r) => r[0]! >= 90], ['Give “moon” at least a 5% chance', (_, r) => r[4]! >= 5]],
   'Attention: who does “it” look at?': [['Give “big” more than 60% of the attention', (_, r) => r[2]! > 60], ['Split attention evenly three ways', (v) => v[0] === v[1] && v[1] === v[2]]],
   'Context budget': [['Reach a context of exactly 100,000 tokens', (_, r) => r[0] === 100000], ['Run 20 or more turns with under 100,000 billed', (v, r) => v[0]! >= 20 && r[1]! < 100000]],
@@ -17,6 +25,31 @@ export const missions: Record<string, Mission[]> = {
   'Layer cache': [['Rebuild only one step', (_, r) => r[1] === 1], ['Simulate a changed base image', (v) => v[0] === 1]],
 };
 
+for (const [labTitle, ms] of Object.entries(structuredoutputMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(transactionsMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(evalsguardrailsMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(ratelimitingMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(cachingMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(queuesMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(replicationMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+for (const [labTitle, ms] of Object.entries(containersMissions)) {
+  missions[labTitle] = [...(missions[labTitle] ?? []), ...ms];
+}
+
 export interface Exercise {
   task: string;
   starter: string;
@@ -31,10 +64,27 @@ const ex = (task: string, signature: string, body: string, ...tests: [string, un
   tests,
 });
 
+// Expansion-wave course modules merge in here (see src/data/courses/*/extras.ts).
+import { exercises as ragExercises } from './courses/rag-grounding/extras';
+import { exercises as loadbalancerExercises } from './courses/load-balancer/extras';
+import { exercises as dnsExercises } from './courses/dns/extras';
+import { exercises as httprequestExercises } from './courses/http-request/extras';
+import { exercises as gitinternalsExercises } from './courses/git-internals/extras';
+import { exercises as llminternalsExercises } from './courses/llm-internals/extras';
+import { exercises as structuredoutputExercises, missions as structuredoutputMissions } from './courses/structured-output/extras';
+import { exercises as transactionsExercises, missions as transactionsMissions } from './courses/transactions/extras';
+import { exercises as evalsguardrailsExercises, missions as evalsguardrailsMissions } from './courses/evals-guardrails/extras';
+import { exercises as ratelimitingExercises, missions as ratelimitingMissions } from './courses/rate-limiting/extras';
+import { exercises as cachingExercises, missions as cachingMissions } from './courses/caching/extras';
+import { exercises as queuesExercises, missions as queuesMissions } from './courses/queues/extras';
+import { exercises as replicationExercises, missions as replicationMissions } from './courses/replication/extras';
+import { exercises as containersExercises, missions as containersMissions } from './courses/containers/extras';
+
 export const exercises: Record<string, Exercise[]> = {
   'agent-loop': [
     ex('Run the named tool, or return "unknown tool".', 'runTool(tools, name, input)', 'return name in tools ? tools[name](input) : "unknown tool";', ['runTool({ double: (n) => n * 2 }, "double", 4)', 8], ['runTool({}, "x", 1)', 'unknown tool']),
     ex('Stop when the model is done or the turn limit is reached.', 'shouldStop(stopReason, turn, maxTurns)', 'return stopReason !== "tool_use" || turn >= maxTurns;', ['shouldStop("end_turn", 1, 5)', true], ['shouldStop("tool_use", 1, 5)', false], ['shouldStop("tool_use", 5, 5)', true]),
+    ex('Did every tool_use get its tool_result?', 'allAnswered(uses, results)', 'const ids = new Set(results.map((r) => r.tool_use_id));\n  return uses.every((u) => ids.has(u.id));', ['allAnswered([{id:"a"}],[{tool_use_id:"a"}])', true], ['allAnswered([{id:"a"},{id:"b"}],[{tool_use_id:"a"}])', false]),
   ],
   'llm-internals': [
     ex('Return the cosine similarity of two 2D vectors.', 'cosine(a, b)', 'return (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b));', ['cosine([1, 0], [2, 0])', 1], ['cosine([1, 0], [0, 3])', 0]),
@@ -47,6 +97,7 @@ export const exercises: Record<string, Exercise[]> = {
   'db-row': [
     ex('Return the index of target in a sorted array, or -1. Use binary search.', 'search(keys, target)', 'let lo = 0, hi = keys.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (keys[mid] === target) return mid;\n    if (keys[mid] < target) lo = mid + 1; else hi = mid - 1;\n  }\n  return -1;', ['search([2,5,8,13], 8)', 2], ['search([2,5,8], 3)', -1]),
     ex('Build an index object mapping each email to its row number.', 'buildIndex(rows)', 'return Object.fromEntries(rows.map((r, i) => [r.email, i]));', ['buildIndex([{email:"a"},{email:"b"}])', { a: 0, b: 1 }]),
+    ex('Estimate B-tree depth for n keys at f keys per page.', 'depth(n, f)', 'return Math.ceil(Math.log(Math.max(n, 1)) / Math.log(f));', ['depth(1000000, 200)', 3], ['depth(10, 200)', 1]),
   ],
   'load-balancer': [
     ex('Pick a server for request number i, round robin.', 'roundRobin(servers, i)', 'return servers[i % servers.length];', ['roundRobin(["a","b"], 0)', 'a'], ['roundRobin(["a","b"], 3)', 'b']),
@@ -80,4 +131,24 @@ export const exercises: Record<string, Exercise[]> = {
     ex('Count the layers reused before the first changed step.', 'reused(before, after)', 'let i = 0;\n  while (i < after.length && before[i] === after[i]) i++;\n  return i;', ['reused(["a","b","c"], ["a","x","c"])', 1], ['reused(["a"], ["a"])', 1]),
     ex('Return the first node with enough free memory, or null.', 'schedule(nodes, need)', 'return nodes.find((n) => n.free >= need)?.name ?? null;', ['schedule([{name:"n1",free:1},{name:"n2",free:4}], 2)', 'n2'], ['schedule([], 1)', null]),
   ],
+
 };
+
+for (const [id, extra] of Object.entries({
+  'rag-grounding': ragExercises,
+  'load-balancer': loadbalancerExercises,
+  'dns': dnsExercises,
+  'http-request': httprequestExercises,
+  'git-internals': gitinternalsExercises,
+  'llm-internals': llminternalsExercises,
+  'structured-output': structuredoutputExercises,
+  transactions: transactionsExercises,
+  'evals-guardrails': evalsguardrailsExercises,
+  'rate-limiting': ratelimitingExercises,
+  caching: cachingExercises,
+  queues: queuesExercises,
+  replication: replicationExercises,
+  containers: containersExercises
+})) {
+  exercises[id] = [...(exercises[id] ?? []), ...extra];
+}

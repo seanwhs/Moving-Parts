@@ -46,6 +46,8 @@ const DESCEND_TS = `-- find email = 'ada@example.com' → 3 page reads, O(log n)
 -- 3. read leaf       → binary search 90 entries → tid (4,7)
 -- 4. read heap page 4 → row 7 = the row itself
 -- a 1M-row table is 3 levels deep; a 1B-row table is 4
+-- but the shortcut lies: stale stats, or a filter matching most rows,
+-- sends the planner back to a full scan. Run ANALYZE after bulk loads.
 `;
 
 const COMPOSITE_TS = `-- one index, many powers
@@ -255,7 +257,7 @@ const xClient = node('pill', 'rows', 610, 180, 'to client', { sublabel: 'as they
 const xe1 = edge('e1', 'user', 'scan', { label: 'next()' });
 const xe2 = edge('e2', 'scan', 'filter', { label: 'tuple' });
 const xe3 = edge('e3', 'filter', 'scan', { label: 'next()', curve: 0.4 });
-const xe4 = edge('e4', 'filter', 'client', { label: 'emit' });
+const xe4 = edge('e4', 'filter', 'rows', { label: 'emit' });
 const xheap = node('db', 'heap', 180, 40, 'heap pages', { sublabel: 'the actual rows' });
 const xeH = edge('e-h', 'scan', 'heap', { label: 'fetch row', curve: -0.2 });
 
@@ -506,11 +508,10 @@ const seqscanLesson: Lesson = {
           se2,
           se3,
           se4,
-          badge(sFilter, 'filter', '0/82'),
         ),
         { sPage1: 'dim', sPage2: 'active', sFilter: 'active', 'e4': 'active' },
       ),
-      codeRef: { file: 'seqscan.sql', highlightLines: [7, 8, 9] },
+      codeRef: { file: 'seqscan.sql', highlightLines: [5, 6] },
     },
     {
       id: 'ds-4',
@@ -540,7 +541,7 @@ const seqscanLesson: Lesson = {
         ),
         { sPageN: 'error', sFilter: 'error', sTable: 'error' },
       ),
-      codeRef: { file: 'seqscan.sql', highlightLines: [9, 12] },
+      codeRef: { file: 'seqscan.sql', highlightLines: [6, 8, 9] },
     },
     {
       id: 'ds-5',
@@ -597,7 +598,7 @@ const seqscanLesson: Lesson = {
         ),
         { sTable: 'accent' },
       ),
-      codeRef: { file: 'seqscan.sql', highlightLines: [12] },
+      codeRef: { file: 'seqscan.sql', highlightLines: [8, 9] },
     },
   ],
 };
@@ -811,7 +812,7 @@ const treeLesson: Lesson = {
         ),
         { teChain: 'accent', tL2: 'active', tL3: 'accent', tL4: 'accent' },
       ),
-      codeRef: { file: 'btree.sql', highlightLines: [14, 15] },
+      codeRef: { file: 'btree.sql', highlightLines: [10, 11] },
     },
   ],
 };
@@ -961,7 +962,7 @@ const descendLesson: Lesson = {
         ),
         { dRoot: 'success', dInt: 'success', dLeaf: 'success', dHeap: 'success' },
       ),
-      codeRef: { file: 'descend.sql', highlightLines: [7, 8] },
+      codeRef: { file: 'descend.sql', highlightLines: [6] },
     },
     {
       id: 'dd-6',
@@ -1005,7 +1006,7 @@ const cSort = node('diamond', 'sort', 470, 40, 'sort needed?', { w: 130, h: 80 }
 const ce2 = edge('c-e-2', 'ctree', 'sort', { label: 'already ordered', curve: -0.3 });
 const ce3 = edge('c-e-3', 'sort', 'ctree', { label: 'skip the sort step', curve: -0.5, dashed: true });
 const cHeap = node('db', 'cheap', 500, 220, 'heap', { sublabel: 'email, name…' });
-const ce4 = edge('c-e-4', 'ctree', 'heap', { label: 'fetch wide columns' });
+const ce4 = edge('c-e-4', 'ctree', 'cheap', { label: 'fetch wide columns' });
 
 const compositeLesson: Lesson = {
   id: 'd-composite',
@@ -1096,7 +1097,7 @@ const compositeLesson: Lesson = {
           ce1,
           ce2,
           ce3,
-          edge('c-e-4', 'ctree', 'heap', { label: 'skip!', dashed: true, state: 'success' }),
+          edge('c-e-4', 'ctree', 'cheap', { label: 'skip!', dashed: true, state: 'success' }),
           note('n3', 640, 220, 'Index-only scans trade write amplification for read speed.', {
             w: 110,
             state: 'success',
@@ -1105,7 +1106,7 @@ const compositeLesson: Lesson = {
         ),
         { cTree: 'success', cHeap: 'dim', 'c-e-4': 'success' },
       ),
-      codeRef: { file: 'composite.sql', highlightLines: [15, 16] },
+      codeRef: { file: 'composite.sql', highlightLines: [11, 12] },
     },
     {
       id: 'dc-5',
@@ -1132,7 +1133,7 @@ const compositeLesson: Lesson = {
         ),
         { cTree: 'accent', cHeap: 'accent' },
       ),
-      codeRef: { file: 'composite.sql', highlightLines: [1, 2, 3, 15, 16] },
+      codeRef: { file: 'composite.sql', highlightLines: [1, 2, 3, 8, 9] },
     },
     {
       id: 'dc-6',

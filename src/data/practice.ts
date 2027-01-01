@@ -1,4 +1,19 @@
-export const practice: Record<string, { challenges: string[][]; project: string[]; glossary: string[][] }> = {
+// Expansion-wave course modules merge in here (see src/data/courses/*/extras.ts).
+import { challenges as ragCh, glossary as ragGl, project as ragPr } from './courses/rag-grounding/extras';
+import { challenges as loadbalancerCh, glossary as loadbalancerGl, project as loadbalancerPr } from './courses/load-balancer/extras';
+import { challenges as dnsCh, glossary as dnsGl, project as dnsPr } from './courses/dns/extras';
+import { challenges as httprequestCh, glossary as httprequestGl, project as httprequestPr } from './courses/http-request/extras';
+import { challenges as llminternalsCh, glossary as llminternalsGl, project as llminternalsPr } from './courses/llm-internals/extras';
+import { challenges as structuredoutputCh, glossary as structuredoutputGl, project as structuredoutputPr } from './courses/structured-output/extras';
+import { challenges as evalsguardrailsCh, glossary as evalsguardrailsGl, project as evalsguardrailsPr } from './courses/evals-guardrails/extras';
+import { challenges as ratelimitingCh, glossary as ratelimitingGl, project as ratelimitingPr } from './courses/rate-limiting/extras';
+import { challenges as cachingCh, glossary as cachingGl, project as cachingPr } from './courses/caching/extras';
+import { challenges as queuesCh, glossary as queuesGl, project as queuesPr } from './courses/queues/extras';
+import { challenges as replicationCh, glossary as replicationGl, project as replicationPr } from './courses/replication/extras';
+import { challenges as containersCh, glossary as containersGl, project as containersPr } from './courses/containers/extras';
+import { challenges as gitinternalsCh, glossary as gitinternalsGl, project as gitinternalsPr } from './courses/git-internals/extras';
+
+const builtIn: Record<string, { challenges: string[][]; project: string[]; glossary: string[][] }> = {
  "agent-loop": {
   "challenges": [
    [
@@ -12,6 +27,14 @@ export const practice: Record<string, { challenges: string[][]; project: string[
    [
     "Long sessions forget the first instruction",
     "Keep key instructions in a stable prefix and compact the rest."
+   ],
+   [
+    "The agent reports success but the file was never saved",
+    "Make write tools return a verifiable receipt, then confirm with a read-back step."
+   ],
+   [
+    "Two agents overwrite each other's edits",
+    "Serialize access per resource, or give each agent its own workspace and merge deliberately."
    ]
   ],
   "project": [
@@ -41,6 +64,26 @@ export const practice: Record<string, { challenges: string[][]; project: string[
    [
     "Guardrail",
     "A limit enforced by code"
+   ],
+   [
+    "stop_reason",
+    "Why the model stopped: tool_use, end_turn, or a limit"
+   ],
+   [
+    "tool_use",
+    "The model's structured request to run one of your tools"
+   ],
+   [
+    "tool_result",
+    "Your function's output fed back into the conversation"
+   ],
+   [
+    "Prompt caching",
+    "Reusing the billed prefix of unchanged context"
+   ],
+   [
+    "Handoff",
+    "One agent passing the task to another with a summary"
    ]
   ]
  },
@@ -147,6 +190,14 @@ export const practice: Record<string, { challenges: string[][]; project: string[
    [
     "Writes slowed after adding many indexes",
     "Drop unused ones after checking real usage."
+   ],
+   [
+    "The planner picked the index but the query got slower",
+    "Compare plans with EXPLAIN (ANALYZE, BUFFERS); the lookup may be fine while the sort or heap fetches dominate."
+   ],
+   [
+    "An index on lower(email) is never used",
+    "Either index the expression or rewrite the predicate to the bare column."
    ]
   ],
   "project": [
@@ -176,6 +227,26 @@ export const practice: Record<string, { challenges: string[][]; project: string[
    [
     "Composite index",
     "An index on several columns"
+   ],
+   [
+    "EXPLAIN",
+    "The planner's chosen steps, printed"
+   ],
+   [
+    "Page",
+    "An 8 kB unit of table or index storage"
+   ],
+   [
+    "Heap",
+    "The table storage that indexes point into"
+   ],
+   [
+    "Fillfactor",
+    "How packed pages are, leaving update room"
+   ],
+   [
+    "Selectivity",
+    "The share of rows a predicate matches"
    ]
   ]
  },
@@ -539,4 +610,80 @@ export const practice: Record<string, { challenges: string[][]; project: string[
    ]
   ]
  }
+
+}
+
+export const practice: Record<string, { challenges: string[][]; project: string[]; glossary: string[][] }> = {
+  ...builtIn,
+  'rag-grounding': {
+    challenges: [
+      ...builtIn['rag-grounding']!.challenges,
+      ...ragCh.map(([a, b]) => [a, b] as string[]),
+    ],
+    project: [...ragPr],
+    glossary: [
+      ...builtIn['rag-grounding']!.glossary,
+      ...ragGl.map(([t, m]) => [t, m] as string[]),
+    ],
+  },
+  'load-balancer': {
+    challenges: [...builtIn['load-balancer']!.challenges, ...loadbalancerCh.map(([a, b]) => [a, b] as string[])],
+    project: [...loadbalancerPr],
+    glossary: [...builtIn['load-balancer']!.glossary, ...loadbalancerGl.map(([t, m]) => [t, m] as string[])],
+  },
+  'dns': {
+    challenges: [...builtIn['dns']!.challenges, ...dnsCh.map(([a, b]) => [a, b] as string[])],
+    project: [...dnsPr],
+    glossary: [...builtIn['dns']!.glossary, ...dnsGl.map(([t, m]) => [t, m] as string[])],
+  },
+  'http-request': {
+    challenges: [...builtIn['http-request']!.challenges, ...httprequestCh.map(([a, b]) => [a, b] as string[])],
+    project: [...httprequestPr],
+    glossary: [...builtIn['http-request']!.glossary, ...httprequestGl.map(([t, m]) => [t, m] as string[])],
+  },
+  'llm-internals': {
+    challenges: [...builtIn['llm-internals']!.challenges, ...llminternalsCh.map(([a, b]) => [a, b] as string[])],
+    project: [...llminternalsPr],
+    glossary: [...builtIn['llm-internals']!.glossary, ...llminternalsGl.map(([t, m]) => [t, m] as string[])],
+  },
+  'structured-output': {
+    challenges: structuredoutputCh.map(([a, b]) => [a, b] as string[]),
+    project: [...structuredoutputPr],
+    glossary: structuredoutputGl.map(([t, m]) => [t, m] as string[]),
+  },
+  'evals-guardrails': {
+    challenges: evalsguardrailsCh.map(([a, b]) => [a, b] as string[]),
+    project: [...evalsguardrailsPr],
+    glossary: evalsguardrailsGl.map(([t, m]) => [t, m] as string[]),
+  },
+  'rate-limiting': {
+    challenges: ratelimitingCh.map(([a, b]) => [a, b] as string[]),
+    project: [...ratelimitingPr],
+    glossary: ratelimitingGl.map(([t, m]) => [t, m] as string[]),
+  },
+  caching: {
+    challenges: [...builtIn['caching']!.challenges, ...cachingCh.map(([a, b]) => [a, b] as string[])],
+    project: [...cachingPr],
+    glossary: [...builtIn['caching']!.glossary, ...cachingGl.map(([t, m]) => [t, m] as string[])],
+  },
+  queues: {
+    challenges: [...builtIn['queues']!.challenges, ...queuesCh.map(([a, b]) => [a, b] as string[])],
+    project: [...queuesPr],
+    glossary: [...builtIn['queues']!.glossary, ...queuesGl.map(([t, m]) => [t, m] as string[])],
+  },
+  replication: {
+    challenges: [...builtIn['replication']!.challenges, ...replicationCh.map(([a, b]) => [a, b] as string[])],
+    project: [...replicationPr],
+    glossary: [...builtIn['replication']!.glossary, ...replicationGl.map(([t, m]) => [t, m] as string[])],
+  },
+  containers: {
+    challenges: [...builtIn['containers']!.challenges, ...containersCh.map(([a, b]) => [a, b] as string[])],
+    project: [...containersPr],
+    glossary: [...builtIn['containers']!.glossary, ...containersGl.map(([t, m]) => [t, m] as string[])],
+  },
+  'git-internals': {
+    challenges: [...builtIn['git-internals']!.challenges, ...gitinternalsCh.map(([a, b]) => [a, b] as string[])],
+    project: [...gitinternalsPr],
+    glossary: [...builtIn['git-internals']!.glossary, ...gitinternalsGl.map(([t, m]) => [t, m] as string[])],
+  }
 };

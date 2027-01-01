@@ -13,6 +13,22 @@ const softmax = (xs: number[], t = 1) => {
 const pct = (names: string[], ps: number[]): [string, number, string][] => names.map((n, i) => [n, +(ps[i]! * 100).toFixed(1), '%']);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
+// Expansion-wave course modules merge in here (see src/data/courses/*/extras.ts).
+import { labs as ragLabs } from './courses/rag-grounding/extras';
+import { labs as loadbalancerLabs } from './courses/load-balancer/extras';
+import { labs as dnsLabs } from './courses/dns/extras';
+import { labs as httprequestLabs } from './courses/http-request/extras';
+import { labs as gitinternalsLabs } from './courses/git-internals/extras';
+import { labs as llminternalsLabs } from './courses/llm-internals/extras';
+import { labs as structuredoutputLabs } from './courses/structured-output/extras';
+import { labs as transactionsLabs } from './courses/transactions/extras';
+import { labs as evalsguardrailsLabs } from './courses/evals-guardrails/extras';
+import { labs as ratelimitingLabs } from './courses/rate-limiting/extras';
+import { labs as cachingLabs } from './courses/caching/extras';
+import { labs as queuesLabs } from './courses/queues/extras';
+import { labs as replicationLabs } from './courses/replication/extras';
+import { labs as containersLabs } from './courses/containers/extras';
+
 export const labs: Record<string, Lab[]> = {
   'llm-internals': [
     {
@@ -35,6 +51,18 @@ export const labs: Record<string, Lab[]> = {
     title: 'Context budget',
     inputs: [['Turns', 1, 40, 10], ['Tokens added per turn', 100, 5000, 1000, 100]],
     run: ([n = 1, k = 100]) => ({ rows: [['Context now', n * k, 'tokens'], ['Total input billed', (k * n * (n + 1)) / 2, 'tokens']], note: 'Without caching or compaction, resent history makes the total grow quadratically.' }),
+  }, {
+    title: 'Cache economics',
+    inputs: [['Turns', 1, 40, 12], ['New tokens per turn', 100, 3000, 800, 50], ['Stable prefix (tokens)', 0, 20000, 4000, 500]],
+    run: ([n = 1, k = 100, pre = 0]) => {
+      let plain = 0, cached = 0;
+      for (let i = 1; i <= n; i++) {
+        plain += pre + (i - 1) * k;
+        cached += pre * 0.1 + (i - 1) * k * 0.1 + k; // cached reads at 10% price, fresh tail at full price
+      }
+      const save = plain > 0 ? Math.round(((plain - cached) / plain) * 100) : 0;
+      return { rows: [['Billed without cache', Math.round(plain), 'tokens'], ['Billed with cache', Math.round(cached), 'tokens'], ['Saved', save, '%']], note: 'Assumes a perfect cache hit on the unchanged prefix and a 90% read discount. A drifting prefix breaks the whole saving.' };
+    },
   }],
   'rag-grounding': [{
     title: 'Chunk count',
@@ -45,6 +73,16 @@ export const labs: Record<string, Lab[]> = {
     title: 'Scan or B-tree?',
     inputs: [['Rows (millions)', 1, 1000, 1], ['Keys per index page', 50, 500, 200, 10]],
     run: ([m = 1, f = 200]) => ({ rows: [['Full scan, 100 rows per page', m * 10000, 'pages'], ['Index lookup', Math.ceil(Math.log(m * 1e6) / Math.log(f)) + 1, 'pages']], note: 'A simplified model: tree levels plus one table page.' }),
+  }, {
+    title: 'Index vs scan crossover',
+    inputs: [['Rows (millions)', 1, 1000, 1], ['Selectivity (matched %)', 0.001, 100, 1, 0.001]],
+    run: ([m = 1, sel = 1]) => {
+      const seq = m * 10000; // 100 rows per page
+      const matched = Math.max(1, Math.round((m * 1e6 * sel) / 100));
+      const levels = Math.ceil(Math.log(m * 1e6) / Math.log(200)) + 1;
+      const idx = levels + matched; // descent plus one heap page per matched row
+      return { rows: [['Seq scan pages', seq], ['Index + heap pages', idx], ['Index advantage', Math.max(0, seq - idx), 'pages']], note: sel > 5 ? 'Past a few percent selectivity the heap fetches pile up and the scan starts winning — exactly why the planner ignores indexes for broad queries.' : 'Point reads win big: three levels plus a handful of heap pages beats reading the whole table.' };
+    },
   }],
   'load-balancer': [{
     title: 'Round robin vs least loaded',
@@ -102,4 +140,24 @@ export const labs: Record<string, Lab[]> = {
     inputs: [['First changed step', 1, 5, 4]],
     run: ([s = 1]) => ({ rows: [['Steps reused', s - 1], ['Steps rebuilt', 6 - s]], note: 'A five-step build: everything from the first change onward reruns.' }),
   }],
+
 };
+
+for (const [id, extra] of Object.entries({
+  'rag-grounding': ragLabs,
+  'load-balancer': loadbalancerLabs,
+  'dns': dnsLabs,
+  'http-request': httprequestLabs,
+  'git-internals': gitinternalsLabs,
+  'llm-internals': llminternalsLabs,
+  'structured-output': structuredoutputLabs,
+  transactions: transactionsLabs,
+  'evals-guardrails': evalsguardrailsLabs,
+  'rate-limiting': ratelimitingLabs,
+  caching: cachingLabs,
+  queues: queuesLabs,
+  replication: replicationLabs,
+  containers: containersLabs
+})) {
+  labs[id] = [...(labs[id] ?? []), ...extra];
+}
